@@ -1,0 +1,511 @@
+{
+  "source": "https://app.notion.com/p/3d05d053536f8110b80feed8a1751758",
+  "scope": "Planificación, sin implementación ni DOCX.",
+  "tasks": [
+    {
+      "id": "UT-01",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Fundación",
+      "priority": "P0",
+      "title": "Preparar AdonisJS y configuración base",
+      "dependencies": [],
+      "paths": [
+        "apps/backend"
+      ],
+      "criteria": [
+        "Inicializar AdonisJS/Lucid y fijar versiones compatibles; documentar arranque.",
+        "Conexión MySQL por entorno sin secretos; errores JSON, CORS y salud probados."
+      ]
+    },
+    {
+      "id": "UT-02",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Fundación",
+      "priority": "P0",
+      "title": "Acordar modelo de datos y orden de migraciones",
+      "dependencies": [],
+      "paths": [
+        "docs/architecture"
+      ],
+      "criteria": [
+        "Diseñar usuarios/roles, tickets, comentarios, historial, sprints y participantes.",
+        "Definir PK/FK, índices, timestamps UTC, relación histórica ticket-sprint y orden de migraciones.",
+        "Revisión conjunta I1/I3; no crear tablas manualmente."
+      ]
+    },
+    {
+      "id": "UT-03",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Fundación",
+      "priority": "P0",
+      "title": "Definir contrato REST y matriz de permisos",
+      "dependencies": [],
+      "paths": [
+        "docs/api"
+      ],
+      "criteria": [
+        "Acordar endpoints, verbos, JSON, errores, filtros y paginación con I1/I2.",
+        "Definir permisos por rol/recurso, sesión, eventos de correo y transiciones permitidas."
+      ]
+    },
+    {
+      "id": "UT-04",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Fundación",
+      "priority": "P0",
+      "title": "Preparar Angular, Tailwind y shell compartido",
+      "dependencies": [
+        "UT-01",
+        "UT-03"
+      ],
+      "paths": [
+        "apps/frontend"
+      ],
+      "criteria": [
+        "Inicializar Angular/Tailwind y fijar versiones; documentar arranque.",
+        "Shell responsive, core/shared, cliente HTTP y URL pública de API con prueba de humo."
+      ]
+    },
+    {
+      "id": "UT-05",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Módulos",
+      "priority": "P0",
+      "title": "Implementar login, logout y sesión E2E",
+      "dependencies": [
+        "UT-01",
+        "UT-02",
+        "UT-03",
+        "UT-04"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/auth"
+      ],
+      "criteria": [
+        "Migraciones/modelos de identidad y hash seguro.",
+        "Login correo/contraseña y logout desde Angular.",
+        "Probar credenciales inválidas, expiración y cierre de sesión."
+      ]
+    },
+    {
+      "id": "UT-06",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Módulos",
+      "priority": "P1",
+      "title": "Implementar recuperación y cambio de contraseña por correo",
+      "dependencies": [
+        "UT-05"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/auth"
+      ],
+      "criteria": [
+        "Token de un uso con vencimiento y respuesta sin enumerar cuentas.",
+        "Pantallas para restablecer/cambiar contraseña; invalidación del token.",
+        "Correo sandbox y pruebas de token inválido, vencido y reutilizado."
+      ]
+    },
+    {
+      "id": "UT-07",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Módulos",
+      "priority": "P0",
+      "title": "Implementar usuarios, roles y perfil",
+      "dependencies": [
+        "UT-05"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/users"
+      ],
+      "criteria": [
+        "Seeders PO/Scrum Master/Desarrollador y demo sin secretos versionados.",
+        "Administración y perfil en Angular con permisos acordados.",
+        "Probar acceso permitido/denegado y prevención de elevación de privilegios."
+      ]
+    },
+    {
+      "id": "UT-08",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Integración",
+      "priority": "P0",
+      "title": "Integrar autorización por recurso y rutas protegidas",
+      "dependencies": [
+        "UT-07",
+        "UT-11",
+        "UT-18"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/core"
+      ],
+      "criteria": [
+        "Proteger backend y Angular; autorización del servidor independiente del guard.",
+        "Comprobar rol y pertenencia según matriz.",
+        "Pruebas 401/403 y acceso a IDs ajenos en tres módulos."
+      ]
+    },
+    {
+      "id": "UT-09",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Integración",
+      "priority": "P1",
+      "title": "Validar seguridad y autenticación del equipo",
+      "dependencies": [
+        "UT-06",
+        "UT-08"
+      ],
+      "paths": [
+        "docs/qa"
+      ],
+      "criteria": [
+        "E2E auth/recuperación/permisos con resultados sanitizados.",
+        "Registrar defectos y verificar correcciones.",
+        "Notas técnicas AdonisJS/Git para futura exposición; no DOCX."
+      ]
+    },
+    {
+      "id": "UT-10",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Entrega",
+      "priority": "P1",
+      "title": "Integrar entrega estable y guía de arranque",
+      "dependencies": [
+        "UT-09",
+        "UT-17",
+        "UT-24"
+      ],
+      "paths": [
+        "README.md",
+        "docs/qa"
+      ],
+      "criteria": [
+        "Revisar PRs y validar migraciones/seeders desde base vacía.",
+        "Verificar setup y demo; promover develop a main por PR.",
+        "Evidencia y pendientes explícitos; no declarar terminado el documento académico."
+      ]
+    },
+    {
+      "id": "UT-11",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Módulos",
+      "priority": "P0",
+      "title": "Implementar CRUD y formulario de tickets",
+      "dependencies": [
+        "UT-02",
+        "UT-03",
+        "UT-04",
+        "UT-05"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/tickets"
+      ],
+      "criteria": [
+        "Migraciones/modelos/validadores: título, descripción, categorías tarea/mejora/error y prioridades baja/media/alta.",
+        "CRUD Angular/API con filtros y política de borrado compatible con trazabilidad.",
+        "Pruebas validación, permisos y 404."
+      ]
+    },
+    {
+      "id": "UT-12",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Módulos",
+      "priority": "P1",
+      "title": "Implementar asignación de tickets y modal rápido",
+      "dependencies": [
+        "UT-07",
+        "UT-11"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/tickets"
+      ],
+      "criteria": [
+        "Asignar/reasignar usuario válido mediante API autorizada.",
+        "Selector y modal Angular con usuarios reales.",
+        "Probar usuario inválido y asignación no autorizada."
+      ]
+    },
+    {
+      "id": "UT-13",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Módulos",
+      "priority": "P0",
+      "title": "Implementar estados e historial inmutable",
+      "dependencies": [
+        "UT-11",
+        "UT-03"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/tickets"
+      ],
+      "criteria": [
+        "Por hacer/en proceso/rechazado/finalizado con transiciones acordadas.",
+        "Persistir usuario, fecha UTC, estado anterior/nuevo y comentario atómicamente.",
+        "Historial Angular; pruebas de transición inválida y rollback."
+      ]
+    },
+    {
+      "id": "UT-14",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Módulos",
+      "priority": "P1",
+      "title": "Implementar comentarios y detalle completo",
+      "dependencies": [
+        "UT-11",
+        "UT-13"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/tickets"
+      ],
+      "criteria": [
+        "Comentarios validados con autor/fecha y relaciones Lucid.",
+        "Detalle Angular con responsable, comentarios e historial.",
+        "Probar permisos, texto vacío y tratamiento seguro de contenido; acordar edición/borrado."
+      ]
+    },
+    {
+      "id": "UT-15",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Módulos",
+      "priority": "P1",
+      "title": "Enviar notificaciones de asignación y cambios",
+      "dependencies": [
+        "UT-06",
+        "UT-12",
+        "UT-13",
+        "UT-03"
+      ],
+      "paths": [
+        "apps/backend",
+        "docs/qa"
+      ],
+      "criteria": [
+        "Eventos/destinatarios acordados; reutilizar correo de I1.",
+        "Enviar después del commit; no por transacciones fallidas.",
+        "Probar éxito/fallo, reintentos y evitar duplicados previsibles en sandbox."
+      ]
+    },
+    {
+      "id": "UT-16",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Integración",
+      "priority": "P0",
+      "title": "Integrar tickets con backlog y tablero",
+      "dependencies": [
+        "UT-12",
+        "UT-13",
+        "UT-19",
+        "UT-21"
+      ],
+      "paths": [
+        "apps/frontend",
+        "docs/api"
+      ],
+      "criteria": [
+        "Reutilizar contratos y lógica de estados con I3.",
+        "Filtros por sprint/responsable, errores y concurrencia acordada.",
+        "E2E ticket creado/asignado/rechazado/retornado."
+      ]
+    },
+    {
+      "id": "UT-17",
+      "member": 2,
+      "owner": "GadielMilian02",
+      "phase": "Integración",
+      "priority": "P1",
+      "title": "Probar tickets e integridad Lucid/MySQL",
+      "dependencies": [
+        "UT-14",
+        "UT-15",
+        "UT-16"
+      ],
+      "paths": [
+        "docs/qa",
+        "apps/backend/tests"
+      ],
+      "criteria": [
+        "CRUD, permisos, comentarios, historial y correo con datos reproducibles.",
+        "Migraciones/seeders desde cero y FK/rollback.",
+        "Evidencias E2E y notas técnicas Lucid/MySQL; no DOCX."
+      ]
+    },
+    {
+      "id": "UT-18",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Módulos",
+      "priority": "P0",
+      "title": "Implementar sprints, participantes y planificación",
+      "dependencies": [
+        "UT-02",
+        "UT-03",
+        "UT-04",
+        "UT-05",
+        "UT-07"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/sprints"
+      ],
+      "criteria": [
+        "Migraciones/modelos y asignación PO/SM/desarrolladores.",
+        "CRUD/planificación Angular con API real.",
+        "Probar miembros duplicados, roles inválidos y permisos."
+      ]
+    },
+    {
+      "id": "UT-19",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Módulos",
+      "priority": "P0",
+      "title": "Implementar backlog y relación ticket-sprint",
+      "dependencies": [
+        "UT-11",
+        "UT-18"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/backlog"
+      ],
+      "criteria": [
+        "Backlog de pendientes/devueltos con filtros.",
+        "Vincular tickets preservando participaciones históricas; acordar unicidad activa.",
+        "Probar duplicados, tickets inválidos y autorización."
+      ]
+    },
+    {
+      "id": "UT-20",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Módulos",
+      "priority": "P0",
+      "title": "Implementar ciclo de sprint y retorno al backlog",
+      "dependencies": [
+        "UT-18",
+        "UT-19",
+        "UT-13"
+      ],
+      "paths": [
+        "apps/backend",
+        "apps/frontend/src/app/features/sprints"
+      ],
+      "criteria": [
+        "Creado/en proceso/finalizado con fechas automáticas del servidor.",
+        "Cerrar en transacción: devolver no finalizados conservando participaciones previas.",
+        "Probar doble cierre, rollback y conservación de finalizados."
+      ]
+    },
+    {
+      "id": "UT-21",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Módulos",
+      "priority": "P1",
+      "title": "Construir tablero de sprint y dashboard",
+      "dependencies": [
+        "UT-19",
+        "UT-20",
+        "UT-13"
+      ],
+      "paths": [
+        "apps/frontend/src/app/features/sprints",
+        "apps/frontend/src/app/features/dashboard"
+      ],
+      "criteria": [
+        "Tablero/resumen con datos reales.",
+        "Cambios de estado usan API I2 y respetan permisos.",
+        "Probar vacíos/carga/errores y actualización tras cierre; drag-and-drop opcional."
+      ]
+    },
+    {
+      "id": "UT-22",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Integración",
+      "priority": "P0",
+      "title": "Probar trazabilidad y retorno entre sprints",
+      "dependencies": [
+        "UT-20",
+        "UT-21",
+        "UT-16"
+      ],
+      "paths": [
+        "docs/qa",
+        "apps/backend/tests"
+      ],
+      "criteria": [
+        "E2E ticket en sprint A -> retorno -> sprint B conservando historial A.",
+        "Verificar estados/fechas/participantes y rollback.",
+        "Evidencias y notas REST/Azure; no DOCX."
+      ]
+    },
+    {
+      "id": "UT-23",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Entrega",
+      "priority": "P1",
+      "title": "Preparar plan Azure y despliegue",
+      "dependencies": [
+        "UT-01",
+        "UT-04",
+        "UT-03"
+      ],
+      "paths": [
+        "infra/azure",
+        "docs/architecture"
+      ],
+      "criteria": [
+        "Definir Static Web Apps, App Service, MySQL, versiones y configuración.",
+        "Estimar costos y obtener aprobación antes de provisionar recursos pagos.",
+        "Plan de secretos, HTTPS/CORS, migraciones, backups y rollback."
+      ]
+    },
+    {
+      "id": "UT-24",
+      "member": 3,
+      "owner": "EgarciaR04",
+      "phase": "Entrega",
+      "priority": "P1",
+      "title": "Desplegar y verificar demo en Azure",
+      "dependencies": [
+        "UT-09",
+        "UT-17",
+        "UT-22",
+        "UT-23"
+      ],
+      "paths": [
+        "infra/azure",
+        "docs/qa"
+      ],
+      "criteria": [
+        "Solo después de aprobar recursos: desplegar frontend/backend/MySQL y migraciones.",
+        "Probar auth, correo, tickets y cierre/retorno en URL real con equipo.",
+        "Registrar evidencias; no marcar terminado si solo funciona local."
+      ]
+    }
+  ]
+}

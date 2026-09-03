@@ -1,6 +1,6 @@
 # Contrato REST — propuesta para UT-03
 
-No implementado. I3 acuerda contrato con I1/I2 antes de programar.
+Auth, perfil, usuarios y roles I1 ya están implementados. El contrato exacto, sesión/CSRF y respuestas se documentan en [verificación local I1](../qa/local-i1.md). Las rutas de I2/I3 de esta tabla siguen siendo propuestas pendientes de implementación y acuerdo con el equipo.
 
 | Módulo | Rutas propuestas bajo /api/v1 | Dueño |
 |---|---|---|

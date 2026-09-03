@@ -2,6 +2,8 @@
 
 24 tareas: 8 por integrante. Cuatro hitos: Fundación, Módulos, Integración, Entrega. Estimaciones orientativas, sin fechas prometidas. Todas pendientes; este repositorio no implementa la aplicación.
 
+Ampliación 2026-09-03: mantener las 24 tareas y el reparto; sus criterios incorporan [guía UI UMG](../ui/README.md) y [matriz docente completa](teacher-requirements.md). No duplicar Issues para esta ampliación. Antes de programar, integrar el PR de documentación en develop y actualizar la rama personal desde develop.
+
 | Tarea | Responsable | Issue | Dependencias |
 |---|---|---|---|
 | UT-01 Preparar AdonisJS y configuración base | @GenerSuhul | [#1](https://github.com/GenerSuhul/uniTask/issues/1) | Ninguna |

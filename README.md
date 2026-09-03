@@ -24,6 +24,9 @@ Cada uno desarrolla frontend + backend y pruebas de su módulo. El DOCX/document
 
 ## Navegación
 
+- [Guía UI compartida — estilo papel y paleta UMG](docs/ui/README.md)
+- [Pantallas por integrante](docs/ui/screens.md)
+- [Matriz completa de temas del ingeniero](docs/planning/teacher-requirements.md)
 - [Plan y tareas](docs/planning/README.md)
 - [Requisitos](docs/planning/requirements.md)
 - [Arquitectura](docs/architecture/README.md)

@@ -16,7 +16,7 @@ Monorepositorio con Angular + Tailwind y backend AdonisJS (monolito modular), Lu
       core/{auth,http,guards,layout}/
       shared/{ui,utils}/
       features/{auth,users,tickets,backlog,sprints,dashboard}/
-    docs/{architecture,api,planning,qa}/
+    docs/{architecture,api,planning,qa,ui}/
     infra/azure/
     .github/ISSUE_TEMPLATE/
 
@@ -24,6 +24,7 @@ Las carpetas del generador se crearán en UT-01/UT-04. Ahora solo se versionan r
 
 ## Límites
 
+- La especificación UI común está en [docs/ui](../ui/README.md); Gener define tokens/core/shared y Gadiel/Erik los reutilizan. Revisar [matriz docente](../planning/teacher-requirements.md) en cada entrega.
 - I1: identidad, usuarios, roles, configuración compartida y shell.
 - I2: tickets, comentarios, historial y correo de tickets.
 - I3: backlog, sprints, participación histórica, dashboard y Azure.

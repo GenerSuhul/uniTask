@@ -1,0 +1,11 @@
+{
+  "name": "unitask", "private": true,
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "db:up": "docker compose up -d --wait",
+    "db:stop": "docker compose stop",
+    "dev:backend": "npm --prefix apps/backend run dev",
+    "dev:frontend": "npm --prefix apps/frontend start",
+    "test:local": "node scripts/smoke-local.mjs"
+  }
+}

@@ -15,7 +15,8 @@
       ],
       "criteria": [
         "Inicializar AdonisJS/Lucid y fijar versiones compatibles; documentar arranque.",
-        "Conexión MySQL por entorno sin secretos; errores JSON, CORS y salud probados."
+        "Conexión MySQL por entorno sin secretos; errores JSON, CORS y salud probados.",
+        "Explicar introducción/características de AdonisJS, instalación, convenciones, controladores/servicios/middleware y requests/responses según docs/planning/teacher-requirements.md."
       ]
     },
     {
@@ -32,7 +33,8 @@
       "criteria": [
         "Diseñar usuarios/roles, tickets, comentarios, historial, sprints y participantes.",
         "Definir PK/FK, índices, timestamps UTC, relación histórica ticket-sprint y orden de migraciones.",
-        "Revisión conjunta I1/I3; no crear tablas manualmente."
+        "Revisión conjunta I1/I3; no crear tablas manualmente.",
+        "Justificar tipos MySQL, PK/FK, relaciones y restricciones; mantener esquema mediante migraciones Lucid, no tablas manuales paralelas."
       ]
     },
     {
@@ -48,7 +50,8 @@
       ],
       "criteria": [
         "Acordar endpoints, verbos, JSON, errores, filtros y paginación con I1/I2.",
-        "Definir permisos por rol/recurso, sesión, eventos de correo y transiciones permitidas."
+        "Definir permisos por rol/recurso, sesión, eventos de correo y transiciones permitidas.",
+        "Contrato debe incluir explícitamente GET, POST, PUT y DELETE y política segura de borrado; PATCH no sustituye los verbos pedidos."
       ]
     },
     {
@@ -67,7 +70,9 @@
       ],
       "criteria": [
         "Inicializar Angular/Tailwind y fijar versiones; documentar arranque.",
-        "Shell responsive, core/shared, cliente HTTP y URL pública de API con prueba de humo."
+        "Shell responsive, core/shared, cliente HTTP y URL pública de API con prueba de humo.",
+        "Implementar tokens y componentes compartidos según docs/ui/README.md; conservar estilo papel/tarjetas y adoptar paleta UMG-inspired.",
+        "Usar docs/ui/screens.md y checklist responsive/accesible; elegir integración Tailwind según versión, sin asumir archivos CSS originales adjuntos."
       ]
     },
     {
@@ -90,7 +95,8 @@
       "criteria": [
         "Migraciones/modelos de identidad y hash seguro.",
         "Login correo/contraseña y logout desde Angular.",
-        "Probar credenciales inválidas, expiración y cierre de sesión."
+        "Probar credenciales inválidas, expiración y cierre de sesión.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -110,7 +116,8 @@
       "criteria": [
         "Token de un uso con vencimiento y respuesta sin enumerar cuentas.",
         "Pantallas para restablecer/cambiar contraseña; invalidación del token.",
-        "Correo sandbox y pruebas de token inválido, vencido y reutilizado."
+        "Correo sandbox y pruebas de token inválido, vencido y reutilizado.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -130,7 +137,8 @@
       "criteria": [
         "Seeders PO/Scrum Master/Desarrollador y demo sin secretos versionados.",
         "Administración y perfil en Angular con permisos acordados.",
-        "Probar acceso permitido/denegado y prevención de elevación de privilegios."
+        "Probar acceso permitido/denegado y prevención de elevación de privilegios.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -152,7 +160,8 @@
       "criteria": [
         "Proteger backend y Angular; autorización del servidor independiente del guard.",
         "Comprobar rol y pertenencia según matriz.",
-        "Pruebas 401/403 y acceso a IDs ajenos en tres módulos."
+        "Pruebas 401/403 y acceso a IDs ajenos en tres módulos.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -172,7 +181,8 @@
       "criteria": [
         "E2E auth/recuperación/permisos con resultados sanitizados.",
         "Registrar defectos y verificar correcciones.",
-        "Notas técnicas AdonisJS/Git para futura exposición; no DOCX."
+        "Notas técnicas AdonisJS/Git para futura exposición; no DOCX.",
+        "Demostrar matriz AdonisJS/Git y evidencia UI de auth/usuarios a 375/768/1440px, teclado, contraste y estados de error."
       ]
     },
     {
@@ -194,7 +204,8 @@
       "criteria": [
         "Revisar PRs y validar migraciones/seeders desde base vacía.",
         "Verificar setup y demo; promover develop a main por PR.",
-        "Evidencia y pendientes explícitos; no declarar terminado el documento académico."
+        "Evidencia y pendientes explícitos; no declarar terminado el documento académico.",
+        "Verificar cobertura completa de docs/planning/teacher-requirements.md y guía UI en los tres módulos; los entregables APA 7/PDF/presentación permanecen diferidos hasta su fase."
       ]
     },
     {
@@ -217,7 +228,8 @@
       "criteria": [
         "Migraciones/modelos/validadores: título, descripción, categorías tarea/mejora/error y prioridades baja/media/alta.",
         "CRUD Angular/API con filtros y política de borrado compatible con trazabilidad.",
-        "Pruebas validación, permisos y 404."
+        "Pruebas validación, permisos y 404.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -238,7 +250,8 @@
       "criteria": [
         "Asignar/reasignar usuario válido mediante API autorizada.",
         "Selector y modal Angular con usuarios reales.",
-        "Probar usuario inválido y asignación no autorizada."
+        "Probar usuario inválido y asignación no autorizada.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -259,7 +272,8 @@
       "criteria": [
         "Por hacer/en proceso/rechazado/finalizado con transiciones acordadas.",
         "Persistir usuario, fecha UTC, estado anterior/nuevo y comentario atómicamente.",
-        "Historial Angular; pruebas de transición inválida y rollback."
+        "Historial Angular; pruebas de transición inválida y rollback.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -280,7 +294,8 @@
       "criteria": [
         "Comentarios validados con autor/fecha y relaciones Lucid.",
         "Detalle Angular con responsable, comentarios e historial.",
-        "Probar permisos, texto vacío y tratamiento seguro de contenido; acordar edición/borrado."
+        "Probar permisos, texto vacío y tratamiento seguro de contenido; acordar edición/borrado.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -326,7 +341,8 @@
       "criteria": [
         "Reutilizar contratos y lógica de estados con I3.",
         "Filtros por sprint/responsable, errores y concurrencia acordada.",
-        "E2E ticket creado/asignado/rechazado/retornado."
+        "E2E ticket creado/asignado/rechazado/retornado.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -348,7 +364,9 @@
       "criteria": [
         "CRUD, permisos, comentarios, historial y correo con datos reproducibles.",
         "Migraciones/seeders desde cero y FK/rollback.",
-        "Evidencias E2E y notas técnicas Lucid/MySQL; no DOCX."
+        "Evidencias E2E y notas técnicas Lucid/MySQL; no DOCX.",
+        "Explicar todos los temas Lucid/MySQL: migraciones, seeders, CRUD, relaciones, consultas y errores de persistencia.",
+        "Demostrar consultas SQL básicas y DML equivalente solo con datos descartables en base de prueba/rollback; preservar historial de demo."
       ]
     },
     {
@@ -372,7 +390,8 @@
       "criteria": [
         "Migraciones/modelos y asignación PO/SM/desarrolladores.",
         "CRUD/planificación Angular con API real.",
-        "Probar miembros duplicados, roles inválidos y permisos."
+        "Probar miembros duplicados, roles inválidos y permisos.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -393,7 +412,8 @@
       "criteria": [
         "Backlog de pendientes/devueltos con filtros.",
         "Vincular tickets preservando participaciones históricas; acordar unicidad activa.",
-        "Probar duplicados, tickets inválidos y autorización."
+        "Probar duplicados, tickets inválidos y autorización.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -415,7 +435,8 @@
       "criteria": [
         "Creado/en proceso/finalizado con fechas automáticas del servidor.",
         "Cerrar en transacción: devolver no finalizados conservando participaciones previas.",
-        "Probar doble cierre, rollback y conservación de finalizados."
+        "Probar doble cierre, rollback y conservación de finalizados.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -437,7 +458,8 @@
       "criteria": [
         "Tablero/resumen con datos reales.",
         "Cambios de estado usan API I2 y respetan permisos.",
-        "Probar vacíos/carga/errores y actualización tras cierre; drag-and-drop opcional."
+        "Probar vacíos/carga/errores y actualización tras cierre; drag-and-drop opcional.",
+        "Aplicar docs/ui/README.md y docs/ui/screens.md, reutilizar core/shared y adjuntar checklist UI con estados y evidencia de API real."
       ]
     },
     {
@@ -459,7 +481,9 @@
       "criteria": [
         "E2E ticket en sprint A -> retorno -> sprint B conservando historial A.",
         "Verificar estados/fechas/participantes y rollback.",
-        "Evidencias y notas REST/Azure; no DOCX."
+        "Evidencias y notas REST/Azure; no DOCX.",
+        "Demostrar GET/POST/PUT/DELETE, HTTP/JSON, validación y consumo Angular con colección Postman/Insomnia sanitizada.",
+        "Validar coherencia visual de backlog/sprints/tablero/dashboard con guía UI y estados responsive."
       ]
     },
     {
@@ -481,7 +505,8 @@
       "criteria": [
         "Definir Static Web Apps, App Service, MySQL, versiones y configuración.",
         "Estimar costos y obtener aprobación antes de provisionar recursos pagos.",
-        "Plan de secretos, HTTPS/CORS, migraciones, backups y rollback."
+        "Plan de secretos, HTTPS/CORS, migraciones, backups y rollback.",
+        "Incluir Azure Pipelines explícitamente: conceptos, etapas fuente/validación/build/despliegue, secretos y aprobaciones; no sustituir investigación por GitHub Actions."
       ]
     },
     {
@@ -504,8 +529,11 @@
       "criteria": [
         "Solo después de aprobar recursos: desplegar frontend/backend/MySQL y migraciones.",
         "Probar auth, correo, tickets y cierre/retorno en URL real con equipo.",
-        "Registrar evidencias; no marcar terminado si solo funciona local."
+        "Registrar evidencias; no marcar terminado si solo funciona local.",
+        "Recorrer los servicios Azure requeridos y explicar configuración, seguridad y conexión MySQL con pruebas desde Angular."
       ]
     }
-  ]
+  ],
+  "uiGuide": "docs/ui/README.md",
+  "teacherRequirements": "docs/planning/teacher-requirements.md"
 }

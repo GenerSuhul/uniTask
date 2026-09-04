@@ -6,6 +6,7 @@
     "db:stop": "docker compose stop",
     "dev:backend": "npm --prefix apps/backend run dev",
     "dev:frontend": "npm --prefix apps/frontend start",
-    "test:local": "node scripts/smoke-local.mjs"
+    "test:local": "node scripts/smoke-local.mjs",
+    "test:prepare": "node scripts/setup.mjs && node scripts/prepare-test-db.mjs"
   }
 }

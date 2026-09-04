@@ -10,6 +10,7 @@ import { ApiService, errorMessage } from '../core/api.service';
       <div class="workspace-label">ESPACIO UMG <span class="tag">EQUIPO</span></div>
       <nav aria-label="Navegación principal">
         <a routerLink="/home" routerLinkActive="selected">⌂ <span>Mi espacio</span></a>
+        <a routerLink="/tickets" routerLinkActive="selected">▤ <span>Tickets</span></a>
         @if (api.user()?.role?.slug === 'product_owner') {
           <a routerLink="/users" routerLinkActive="selected">♧ <span>Personas y roles</span></a>
         }

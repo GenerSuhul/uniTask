@@ -930,3 +930,252 @@ td {
     padding: 22px;
   }
 }
+
+/* +++++++++ Tickets (I2) +++++++++ */
+.filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.filter-row input {
+  flex: 1;
+  min-width: 180px;
+  max-width: 320px;
+  font-size: 12px;
+  min-height: 40px;
+}
+.filter-row select {
+  width: auto;
+  min-width: 130px;
+  font-size: 12px;
+  min-height: 40px;
+}
+.filter-row > .muted {
+  margin-left: auto;
+  font-size: 11px;
+}
+.ticket-link {
+  display: inline-block;
+}
+.ticket-link strong {
+  display: block;
+  font-size: 13px;
+  color: var(--blue);
+}
+.ticket-link small {
+  font-size: 11px;
+}
+
+.tag.status-por_hacer,
+.tag.priority-baja {
+  background: #e9e9e7;
+  color: #3b3a38;
+}
+.tag.status-en_proceso {
+  background: #e8eff7;
+  color: #153c67;
+}
+.tag.status-rechazado,
+.tag.priority-alta {
+  background: #fce8eb;
+  color: #9f1d2d;
+}
+.tag.status-finalizado {
+  background: #eaf5ec;
+  color: #166534;
+}
+.tag.priority-media {
+  background: #fff4cc;
+  color: #735300;
+}
+
+.back-to-list {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+.detail-card {
+  padding: 26px;
+  margin-bottom: 22px;
+}
+.detail-card h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+.detail-actions {
+  display: flex;
+  gap: 10px;
+}
+.detail-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+}
+.detail-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.detail-meta .muted {
+  font-size: 11px;
+}
+.detail-meta strong {
+  font-size: 13px;
+}
+.ticket-description {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid #eeece8;
+  color: #3f3d39;
+  white-space: pre-wrap;
+}
+.state-transitions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.comment-form textarea {
+  min-height: 70px;
+}
+.comment-form .primary {
+  margin-top: 12px;
+}
+.comment-list {
+  margin-top: 24px;
+}
+.comment {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #eeece8;
+}
+.comment strong {
+  display: block;
+  font-size: 13px;
+}
+.comment .muted {
+  font-size: 11px;
+}
+.comment p {
+  margin-top: 6px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.empty-inline {
+  padding: 6px 0;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.history-item {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #eeece8;
+}
+.history-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.history-timeline .muted {
+  font-size: 10px;
+}
+.history-body p {
+  font-size: 13px;
+}
+.history-comment {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #fafaf8;
+  border-left: 3px solid var(--line);
+  font-size: 12px;
+  color: #4a4843;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(21 33 51 / 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 7vh 16px 16px;
+  z-index: 50;
+}
+.modal {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 520px;
+  padding: 28px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.18);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.modal-head h2 {
+  font-size: 22px;
+  margin: 0;
+}
+.modal textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 11px 13px;
+  border: 1px solid #d8d6d1;
+  border-radius: 7px;
+  font-family: inherit;
+  color: #282724;
+  resize: vertical;
+}
+.modal-hint {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+@media (max-width: 760px) {
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-row input {
+    max-width: none;
+  }
+  .filter-row select {
+    width: 100%;
+  }
+  .filter-row > .muted {
+    margin-left: 0;
+  }
+  .history-item {
+    grid-template-columns: 1fr;
+  }
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal {
+    border-radius: 12px 12px 0 0;
+    max-height: 90dvh;
+    overflow: auto;
+  }
+}

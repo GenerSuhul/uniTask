@@ -1,12 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TicketsService, STATUS_ES, CATEGORY_ES, PRIORITY_ES } from './tickets.service';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { TicketFormModal } from './ticket-form-modal.component';
 import { TicketComments } from './ticket-comments.component';
 import { TicketHistoryComponent } from './ticket-history.component';
-import type { Ticket, TicketComment, TicketHistory, TicketStatus, User } from '../../core/api.service';
+import type {
+  Ticket,
+  TicketComment,
+  TicketHistory,
+  TicketStatus,
+  User,
+} from '../../core/api.service';
 
 const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
   por_hacer: ['en_proceso', 'rechazado'],
@@ -19,94 +25,121 @@ const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
   selector: 'app-ticket-detail',
   imports: [FormsModule, RouterLink, TicketFormModal, TicketComments, TicketHistoryComponent],
   template: ` @if (loading()) {
-    <p class="empty" role="status">Cargando ticket…</p>
-  } @else if (!ticket()) {
-    <p class="empty">No encontramos el ticket solicitado.</p>
-    <a routerLink="/tickets" class="primary button-link">← Volver a tickets</a>
-  } @else {
-    <a routerLink="/tickets" class="back-to-list">← Volver a tickets</a>
-    <div class="title-row">
-      <div>
-        <span class="eyebrow">TICKET #{{ ticket()?.id }}</span>
-        <h1 class="page-title">{{ ticket()?.title }}</h1>
-        <p class="page-description">
-          {{ categoryLabel(ticket()!.category) }} ·
-          Prioridad {{ priorityLabel(ticket()!.priority) }}
-        </p>
-      </div>
-      <div class="detail-actions">
-        @if (canAssign()) {
-          <button class="secondary" (click)="openAssign()">Asignar</button>
-        }
-        <button class="primary" (click)="openEdit()">Editar</button>
-      </div>
-    </div>
-    @if (error()) {
-      <p class="alert error" role="alert">{{ error() }}</p>
-    }
-    @if (message()) {
-      <p class="alert success" role="status">{{ message() }}</p>
-    }
-    <section class="card detail-card">
-      <div class="detail-meta">
+      <p class="empty" role="status">Cargando ticket…</p>
+    } @else if (!ticket()) {
+      <p class="empty">No encontramos el ticket solicitado.</p>
+      <a routerLink="/tickets" class="primary button-link">← Volver a tickets</a>
+    } @else {
+      <a routerLink="/tickets" class="back-to-list">← Volver a tickets</a>
+      <div class="title-row">
         <div>
-          <span class="muted">Estado</span>
-          <span class="tag status-{{ ticket()?.status }}">{{
-            statusLabel(ticket()!.status)
-          }}</span>
+          <span class="eyebrow">TICKET #{{ ticket()?.id }}</span>
+          <h1 class="page-title">{{ ticket()?.title }}</h1>
+          <p class="page-description">
+            {{ categoryLabel(ticket()!.category) }} · Prioridad
+            {{ priorityLabel(ticket()!.priority) }}
+          </p>
         </div>
-        <div>
-          <span class="muted">Responsable</span>
-          <strong>{{ ticket()?.assignee?.fullName || 'Sin asignar' }}</strong>
-        </div>
-        <div>
-          <span class="muted">Creado por</span>
-          <strong>{{ ticket()?.creator?.fullName }}</strong>
-        </div>
-        <div>
-          <span class="muted">Creado el</span>
-          <strong>{{ formatDate(ticket()?.createdAt) }}</strong>
+        <div class="detail-actions">
+          @if (canAssign()) {
+            <button class="secondary" (click)="openAssign()">Asignar</button>
+          }
+          @if (canContribute()) {
+            <button class="primary" (click)="openEdit()">Editar</button>
+          }
+          @if (canAssign() && !confirmArchive()) {
+            <button class="text-button danger" (click)="confirmArchive.set(true)">Archivar</button>
+          }
         </div>
       </div>
-      @if (ticket()?.description) {
-        <p class="ticket-description">{{ ticket()?.description }}</p>
+      @if (error()) {
+        <p class="alert error" role="alert">{{ error() }}</p>
       }
-    </section>
-    <section class="card detail-card">
-      <h2>Cambiar estado</h2>
-      <div class="state-transitions">
-        @for (next of allowedNext(); track next) {
-          <button class="secondary" (click)="changeStatus(next)">
-            Pasar a {{ STATUS_ES[next] }}
+      @if (message()) {
+        <p class="alert success" role="status">{{ message() }}</p>
+      }
+      @if (confirmArchive()) {
+        <div
+          class="alert error confirm-box"
+          role="alertdialog"
+          aria-label="Confirmar archivo del ticket"
+        >
+          <span>El ticket dejará de aparecer, pero su historial se conservará.</span>
+          <button class="danger" [disabled]="archiving()" (click)="archive()">
+            {{ archiving() ? 'Archivando…' : 'Sí, archivar' }}
           </button>
+          <button class="secondary" (click)="confirmArchive.set(false)">Cancelar</button>
+        </div>
+      }
+      <section class="card detail-card">
+        <div class="detail-meta">
+          <div>
+            <span class="muted">Estado</span>
+            <span class="tag status-{{ ticket()?.status }}">{{
+              statusLabel(ticket()!.status)
+            }}</span>
+          </div>
+          <div>
+            <span class="muted">Responsable</span>
+            <strong>{{ ticket()?.assignee?.fullName || 'Sin asignar' }}</strong>
+          </div>
+          <div>
+            <span class="muted">Creado por</span>
+            <strong>{{ ticket()?.creator?.fullName }}</strong>
+          </div>
+          <div>
+            <span class="muted">Creado el</span>
+            <strong>{{ formatDate(ticket()?.createdAt) }}</strong>
+          </div>
+        </div>
+        @if (ticket()?.description) {
+          <p class="ticket-description">{{ ticket()?.description }}</p>
         }
-        @if (!allowedNext()!.length) {
-          <span class="muted">No hay más transiciones disponibles para este estado.</span>
-        }
-      </div>
-      <label for="statusComment">Comentario del cambio (opcional)</label>
-      <textarea id="statusComment" [(ngModel)]="statusComment" rows="2" maxlength="2000"></textarea>
-    </section>
-    <app-ticket-comments
-      [ticketId]="ticket()!.id"
-      [comments]="comments()"
-      (added)="onCommentAdded($event)"
-    />
-    <app-ticket-history [history]="histories()" />
-    @if (modal()) {
-      <app-ticket-form-modal
-        [mode]="modal()!.mode"
-        [ticket]="modal()!.ticket"
-        [users]="users()"
-        (saved)="onSaved($event)"
-        (closeRequest)="modal.set(null)"
+      </section>
+      @if (canContribute()) {
+        <section class="card detail-card">
+          <h2>Cambiar estado</h2>
+          <div class="state-transitions">
+            @for (next of allowedNext(); track next) {
+              <button class="secondary" (click)="changeStatus(next)">
+                Pasar a {{ STATUS_ES[next] }}
+              </button>
+            }
+            @if (!allowedNext()!.length) {
+              <span class="muted">No hay más transiciones disponibles para este estado.</span>
+            }
+          </div>
+          <label for="statusComment">Comentario del cambio (opcional)</label>
+          <textarea
+            id="statusComment"
+            [(ngModel)]="statusComment"
+            rows="2"
+            maxlength="2000"
+          ></textarea>
+        </section>
+      }
+      <app-ticket-comments
+        [ticketId]="ticket()!.id"
+        [comments]="comments()"
+        [canComment]="canContribute()"
+        (added)="onCommentAdded($event)"
       />
-    }
-  }`,
+      <app-ticket-history [history]="histories()" />
+      @if (modal()) {
+        <app-ticket-form-modal
+          [mode]="modal()!.mode"
+          [ticket]="modal()!.ticket"
+          [users]="users()"
+          (saved)="onSaved($event)"
+          (closeRequest)="modal.set(null)"
+        />
+      }
+    }`,
 })
 export class TicketDetail {
   api = inject(ApiService);
   route = inject(ActivatedRoute);
+  router = inject(Router);
   service = inject(TicketsService);
   protected readonly STATUS_ES = STATUS_ES;
   protected readonly CATEGORY_ES = CATEGORY_ES;
@@ -119,6 +152,8 @@ export class TicketDetail {
   loading = signal(true);
   error = signal('');
   message = signal('');
+  confirmArchive = signal(false);
+  archiving = signal(false);
   statusComment = '';
   modal = signal<{ mode: 'create' | 'edit' | 'assign'; ticket: Ticket | null } | null>(null);
 
@@ -142,12 +177,20 @@ export class TicketDetail {
 
   allowedNext() {
     const t = this.ticket();
-    return t ? ALLOWED[t.status] ?? [] : [];
+    return t && this.canContribute() ? (ALLOWED[t.status] ?? []) : [];
   }
 
   canAssign() {
     const role = this.api.user()?.role?.slug;
     return role === 'product_owner' || role === 'scrum_master';
+  }
+
+  canContribute() {
+    const ticket = this.ticket();
+    const user = this.api.user();
+    if (!ticket || !user) return false;
+    if (['product_owner', 'scrum_master'].includes(user.role.slug)) return true;
+    return ticket.creatorId === user.id || ticket.assigneeId === user.id;
   }
 
   openAssign() {
@@ -176,7 +219,8 @@ export class TicketDetail {
     if (!t) return;
     try {
       this.error.set('');
-      await this.service.changeStatus(t.id, status, this.statusComment || undefined)
+      await this.service
+        .changeStatus(t.id, status, this.statusComment || undefined)
         .then(() => this.service.show(t.id))
         .then((r) => {
           this.ticket.set(r.data);
@@ -190,8 +234,29 @@ export class TicketDetail {
     }
   }
 
-  onCommentAdded(c: TicketComment) {
+  async onCommentAdded(c: TicketComment) {
     this.comments.set([...this.comments(), c]);
+    const current = this.ticket();
+    if (current) {
+      const refreshed = await this.service.show(current.id);
+      this.histories.set(refreshed.data.histories ?? []);
+    }
+  }
+
+  async archive() {
+    const current = this.ticket();
+    if (!current) return;
+    this.archiving.set(true);
+    this.error.set('');
+    try {
+      await this.service.remove(current.id);
+      await this.router.navigateByUrl('/tickets');
+    } catch (e) {
+      this.error.set(errorMessage(e));
+      this.confirmArchive.set(false);
+    } finally {
+      this.archiving.set(false);
+    }
   }
 
   async onSaved(t: Ticket) {

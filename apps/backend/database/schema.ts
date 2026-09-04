@@ -48,6 +48,71 @@ export class SessionSchema extends BaseModel {
   declare userId: number | null
 }
 
+export class TicketCommentSchema extends BaseModel {
+  static $columns = ['content', 'createdAt', 'id', 'ticketId', 'userId'] as const
+  $columns = TicketCommentSchema.$columns
+  @column()
+  declare content: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare ticketId: number
+  @column()
+  declare userId: number
+}
+
+export class TicketHistorySchema extends BaseModel {
+  static $columns = ['comment', 'createdAt', 'field', 'id', 'newValue', 'oldValue', 'ticketId', 'userId'] as const
+  $columns = TicketHistorySchema.$columns
+  @column()
+  declare comment: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare field: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare newValue: string | null
+  @column()
+  declare oldValue: string | null
+  @column()
+  declare ticketId: number
+  @column()
+  declare userId: number
+}
+
+export class TicketSchema extends BaseModel {
+  static $columns = ['archivedAt', 'assigneeId', 'category', 'createdAt', 'creatorId', 'description', 'id', 'priority', 'sprintId', 'status', 'title', 'updatedAt'] as const
+  $columns = TicketSchema.$columns
+  @column.dateTime()
+  declare archivedAt: DateTime | null
+  @column()
+  declare assigneeId: number | null
+  @column()
+  declare category: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare creatorId: number
+  @column()
+  declare description: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare priority: string
+  @column()
+  declare sprintId: number | null
+  @column()
+  declare status: string
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['active', 'authVersion', 'createdAt', 'email', 'fullName', 'id', 'password', 'roleId', 'updatedAt'] as const
   $columns = UserSchema.$columns

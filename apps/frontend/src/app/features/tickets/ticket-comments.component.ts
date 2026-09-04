@@ -12,18 +12,25 @@ import type { TicketComment } from '../../core/api.service';
     @if (error) {
       <p class="alert error" role="alert">{{ error }}</p>
     }
-    <form #cform="ngForm" (ngSubmit)="add()" class="comment-form">
-      <label for="newComment">Agregar un comentario</label>
-      <textarea
-        id="newComment"
-        name="content"
-        [(ngModel)]="content"
-        rows="2"
-        required
-        maxlength="4000"
-      ></textarea>
-      <button class="primary" [disabled]="cform.invalid || busy">Comentar</button>
-    </form>
+    @if (canComment) {
+      <form #cform="ngForm" (ngSubmit)="add()" class="comment-form">
+        <label for="newComment">Agregar un comentario</label>
+        <textarea
+          id="newComment"
+          name="content"
+          [(ngModel)]="content"
+          rows="2"
+          required
+          maxlength="4000"
+        ></textarea>
+        <button class="primary" [disabled]="cform.invalid || busy">Comentar</button>
+      </form>
+    } @else {
+      <p class="muted modal-hint">
+        Puedes consultar la conversación, pero solo el responsable, creador, PO o Scrum Master puede
+        comentar.
+      </p>
+    }
     <div class="comment-list">
       @for (c of comments; track c.id) {
         <div class="comment">
@@ -43,6 +50,7 @@ import type { TicketComment } from '../../core/api.service';
 export class TicketComments {
   @Input() ticketId!: number;
   @Input() comments: TicketComment[] = [];
+  @Input() canComment = false;
   @Output() added = new EventEmitter<TicketComment>();
 
   private service = inject(TicketsService);

@@ -24,6 +24,7 @@ export default class Ticket extends BaseModel {
   @column() declare sprintId: number | null
   @column.dateTime({ autoCreate: true }) declare createdAt: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true }) declare updatedAt: DateTime | null
+  @column.dateTime() declare archivedAt: DateTime | null
 
   @belongsTo(() => User, { foreignKey: 'creatorId' }) declare creator: BelongsTo<typeof User>
   @belongsTo(() => User, { foreignKey: 'assigneeId' }) declare assignee: BelongsTo<typeof User>

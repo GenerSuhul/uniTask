@@ -4,7 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { TicketsService, STATUS_ES, CATEGORY_ES, PRIORITY_ES } from './tickets.service';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { TicketFormModal } from './ticket-form-modal.component';
-import type { Ticket, TicketCategory, TicketPriority, TicketStatus, User } from '../../core/api.service';
+import type {
+  Ticket,
+  TicketCategory,
+  TicketPriority,
+  TicketStatus,
+  User,
+} from '../../core/api.service';
 
 @Component({
   selector: 'app-tickets-list',
@@ -78,14 +84,10 @@ import type { Ticket, TicketCategory, TicketPriority, TicketStatus, User } from 
                     </a>
                   </td>
                   <td>
-                    <span class="tag status-{{ t.status }}">{{
-                      STATUS_ES[t.status]
-                    }}</span>
+                    <span class="tag status-{{ t.status }}">{{ STATUS_ES[t.status] }}</span>
                   </td>
                   <td>
-                    <span class="tag priority-{{ t.priority }}">{{
-                      PRIORITY_ES[t.priority]
-                    }}</span>
+                    <span class="tag priority-{{ t.priority }}">{{ PRIORITY_ES[t.priority] }}</span>
                   </td>
                   <td>{{ t.assignee?.fullName || 'Sin asignar' }}</td>
                 </tr>
@@ -108,7 +110,7 @@ import type { Ticket, TicketCategory, TicketPriority, TicketStatus, User } from 
       <app-ticket-form-modal
         mode="create"
         [users]="users()"
-        (saved)="onCreated($event)"
+        (saved)="onCreated()"
         (closeRequest)="creating.set(false)"
       />
     }`,

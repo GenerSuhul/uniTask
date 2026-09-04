@@ -1,4 +1,14 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Input,
+  Output,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TicketsService, CATEGORY_ES, PRIORITY_ES } from './tickets.service';
 import { errorMessage } from '../../core/api.service';
@@ -24,7 +34,12 @@ export type TicketModalMode = 'create' | 'edit' | 'assign';
       <form #form="ngForm" (ngSubmit)="save()">
         @if (mode === 'assign') {
           <label for="assigneeId">Responsable</label>
-          <select id="assigneeId" name="assigneeId" [(ngModel)]="draft.assigneeId" required>
+          <select
+            #initialControl
+            id="assigneeId"
+            name="assigneeId"
+            [(ngModel)]="draft.assigneeId"
+          >
             <option [ngValue]="null">Sin asignar</option>
             @for (u of users; track u.id) {
               <option [ngValue]="u.id">{{ u.fullName }}</option>
@@ -34,6 +49,7 @@ export type TicketModalMode = 'create' | 'edit' | 'assign';
         } @else {
           <label for="ticketTitle">Título</label>
           <input
+            #initialControl
             id="ticketTitle"
             name="title"
             [(ngModel)]="draft.title"
@@ -85,12 +101,13 @@ export type TicketModalMode = 'create' | 'edit' | 'assign';
     </div>
   </div>`,
 })
-export class TicketFormModal {
+export class TicketFormModal implements AfterViewInit {
   @Input() mode: TicketModalMode = 'create';
   @Input() ticket: Ticket | null = null;
   @Input() users: User[] = [];
   @Output() saved = new EventEmitter<Ticket>();
   @Output() closeRequest = new EventEmitter<void>();
+  @ViewChild('initialControl') initialControl?: ElementRef<HTMLElement>;
 
   private service = inject(TicketsService);
   protected readonly CATEGORY_ES = CATEGORY_ES;
@@ -119,7 +136,7 @@ export class TicketFormModal {
     return this.mode === 'assign' ? 'Asignar' : 'Guardar ticket';
   }
 
-  ngAfterViewInit() {
+  ngOnInit() {
     if (this.ticket) {
       this.draft = {
         title: this.ticket.title,
@@ -129,6 +146,15 @@ export class TicketFormModal {
         assigneeId: this.ticket.assigneeId,
       };
     }
+  }
+
+  ngAfterViewInit() {
+    this.initialControl?.nativeElement.focus();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (!this.busy) this.close();
   }
 
   close() {

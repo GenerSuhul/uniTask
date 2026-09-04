@@ -5,6 +5,7 @@ import Ticket, { type TicketStatus } from '#models/ticket'
 import TicketHistory from '#models/ticket_history'
 import User from '#models/user'
 import NotificationService from '#services/notification_service'
+import { DateTime } from 'luxon'
 
 export const TICKET_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   por_hacer: ['en_proceso', 'rechazado'],
@@ -48,37 +49,74 @@ export default class TicketService {
     field: string,
     oldValue: string | null,
     newValue: string | null,
-    comment?: string | null,
+    comment?: string | null
   ) {
     await TicketHistory.create(
       { ticketId, userId, field, oldValue, newValue, comment: comment ?? null },
-      { client: trx },
+      { client: trx }
     )
   }
 
   private async assertActiveUser(id: number) {
-    const exists = await User.query().where('id', id).where('active', true).first()
-    if (!exists) throw new Exception('El responsable seleccionado no existe.', { status: 422, code: 'INVALID_ASSIGNEE' })
+    const exists = await User.query()
+      .where('id', id)
+      .where('active', true)
+      .whereHas('role', (query) => query.where('slug', 'developer'))
+      .first()
+    if (!exists)
+      throw new Exception('El responsable seleccionado no existe.', {
+        status: 422,
+        code: 'INVALID_ASSIGNEE',
+      })
   }
 
-  async create(ticketId: number, input: { assigneeId: number | null }, actor: User) {
+  assertCanContribute(ticket: Ticket, actor: User) {
+    if (['product_owner', 'scrum_master'].includes(actor.role.slug)) return
+    if (ticket.creatorId === actor.id || ticket.assigneeId === actor.id) return
+    throw new Exception('No puedes modificar un ticket ajeno.', {
+      status: 403,
+      code: 'TICKET_FORBIDDEN',
+    })
+  }
+
+  async create(
+    input: {
+      title: string
+      description: string | null
+      category: 'tarea' | 'mejora' | 'error'
+      priority: 'baja' | 'media' | 'alta'
+      assigneeId: number | null
+    },
+    actor: User
+  ) {
     if (input.assigneeId) await this.assertActiveUser(input.assigneeId)
-    await db.transaction(async trx => {
-      await this.record(trx, ticketId, actor.id, 'created', null, 'Ticket creado')
-      if (input.assigneeId) await this.record(trx, ticketId, actor.id, 'assignee', null, String(input.assigneeId))
+    let ticket!: Ticket
+    await db.transaction(async (trx) => {
+      ticket = await Ticket.create(
+        { ...input, status: 'por_hacer', creatorId: actor.id, sprintId: null },
+        { client: trx }
+      )
+      await this.record(trx, ticket.id, actor.id, 'created', null, 'Ticket creado')
+      if (input.assigneeId)
+        await this.record(trx, ticket.id, actor.id, 'assignee', null, String(input.assigneeId))
     })
     if (input.assigneeId) {
-      await this.mailAssigned(ticketId, input.assigneeId, actor)
+      await this.mailAssigned(ticket.id, input.assigneeId, actor)
     }
+    return ticket
   }
 
   async assign(ticket: Ticket, assigneeId: number | null, actor: User) {
     if (assigneeId) await this.assertActiveUser(assigneeId)
-    if (ticket.assigneeId === assigneeId) return
-    const previous = ticket.assigneeId ? String(ticket.assigneeId) : null
-    const next = assigneeId ? String(assigneeId) : null
-    await db.transaction(async trx => {
-      const locked = await Ticket.query({ client: trx }).where('id', ticket.id).forUpdate().firstOrFail()
+    await db.transaction(async (trx) => {
+      const locked = await Ticket.query({ client: trx })
+        .where('id', ticket.id)
+        .whereNull('archived_at')
+        .forUpdate()
+        .firstOrFail()
+      if (locked.assigneeId === assigneeId) return
+      const previous = locked.assigneeId ? String(locked.assigneeId) : null
+      const next = assigneeId ? String(assigneeId) : null
       locked.assigneeId = assigneeId
       await locked.save()
       await this.record(trx, ticket.id, actor.id, 'assignee', previous, next)
@@ -87,26 +125,41 @@ export default class TicketService {
   }
 
   async changeStatus(ticket: Ticket, status: TicketStatus, actor: User, comment?: string | null) {
-    if (ticket.status === status) return
-    const allowed = TICKET_TRANSITIONS[ticket.status] ?? []
-    if (!allowed.includes(status)) {
-      throw new Exception(
-        `No se permite pasar de "${STATUS_ES[ticket.status]}" a "${STATUS_ES[status]}".`,
-        { status: 422, code: 'INVALID_STATE_TRANSITION' },
-      )
-    }
-    const previous = ticket.status
-    await db.transaction(async trx => {
-      const locked = await Ticket.query({ client: trx }).where('id', ticket.id).forUpdate().firstOrFail()
+    let previous!: TicketStatus
+    await db.transaction(async (trx) => {
+      const locked = await Ticket.query({ client: trx })
+        .where('id', ticket.id)
+        .whereNull('archived_at')
+        .forUpdate()
+        .firstOrFail()
+      if (locked.status === status) return
+      const allowed = TICKET_TRANSITIONS[locked.status] ?? []
+      if (!allowed.includes(status)) {
+        throw new Exception(
+          `No se permite pasar de "${STATUS_ES[locked.status]}" a "${STATUS_ES[status]}".`,
+          { status: 422, code: 'INVALID_STATE_TRANSITION' }
+        )
+      }
+      previous = locked.status
       locked.status = status
       await locked.save()
       await this.record(trx, ticket.id, actor.id, 'status', previous, status, comment ?? null)
     })
-    if (ticket.assigneeId) {
-      const assignee = await User.query().where('id', ticket.assigneeId).where('active', true).first()
+    if (previous && ticket.assigneeId) {
+      const assignee = await User.query()
+        .where('id', ticket.assigneeId)
+        .where('active', true)
+        .first()
       if (assignee) {
         try {
-          await this.mails.statusChanged(assignee.email, actor.fullName, { title: ticket.title, id: ticket.id }, previous, status, comment)
+          await this.mails.statusChanged(
+            assignee.email,
+            actor.fullName,
+            { title: ticket.title, id: ticket.id },
+            previous,
+            status,
+            comment
+          )
         } catch {
           // Best-effort: no debe romper el flujo si falla el SMTP.
         }
@@ -114,12 +167,71 @@ export default class TicketService {
     }
   }
 
+  async update(
+    ticket: Ticket,
+    patch: Partial<Pick<Ticket, 'title' | 'description' | 'category' | 'priority'>>,
+    assigneeId: number | null | undefined,
+    actor: User
+  ) {
+    if (assigneeId !== undefined && assigneeId !== null) await this.assertActiveUser(assigneeId)
+    const labels: string[] = []
+    let assignmentChanged = false
+    await db.transaction(async (trx) => {
+      const locked = await Ticket.query({ client: trx })
+        .where('id', ticket.id)
+        .whereNull('archived_at')
+        .forUpdate()
+        .firstOrFail()
+      for (const [field, next] of Object.entries(patch)) {
+        const previous = locked[field as keyof Ticket] as string | null
+        if (previous === next) continue
+        await this.record(trx, ticket.id, actor.id, field, previous, next as string | null)
+        labels.push(FIELD_ES[field] ?? field)
+      }
+      if (assigneeId !== undefined && locked.assigneeId !== assigneeId) {
+        await this.record(
+          trx,
+          ticket.id,
+          actor.id,
+          'assignee',
+          locked.assigneeId ? String(locked.assigneeId) : null,
+          assigneeId ? String(assigneeId) : null
+        )
+        locked.assigneeId = assigneeId
+        assignmentChanged = true
+      }
+      if (labels.length || assignmentChanged) await locked.merge(patch).save()
+    })
+    await ticket.refresh()
+    if (assignmentChanged && assigneeId) await this.mailAssigned(ticket.id, assigneeId, actor)
+    await this.notifyUpdate(ticket, labels, actor)
+    return labels
+  }
+
+  async archive(ticket: Ticket, actor: User) {
+    await db.transaction(async (trx) => {
+      const locked = await Ticket.query({ client: trx })
+        .where('id', ticket.id)
+        .whereNull('archived_at')
+        .forUpdate()
+        .firstOrFail()
+      locked.archivedAt = DateTime.utc()
+      await locked.save()
+      await this.record(trx, locked.id, actor.id, 'archived', null, 'archived')
+    })
+  }
+
   async notifyUpdate(ticket: Ticket, changes: string[], actor: User) {
     if (!changes.length || !ticket.assigneeId) return
     const assignee = await User.query().where('id', ticket.assigneeId).where('active', true).first()
     if (!assignee) return
     try {
-      await this.mails.updated(assignee.email, actor.fullName, { title: ticket.title, id: ticket.id }, changes)
+      await this.mails.updated(
+        assignee.email,
+        actor.fullName,
+        { title: ticket.title, id: ticket.id },
+        changes
+      )
     } catch {
       // Best-effort.
     }
@@ -129,7 +241,10 @@ export default class TicketService {
     try {
       const assignee = await User.findOrFail(assigneeId)
       const ticket = await Ticket.findOrFail(ticketId)
-      await this.mails.assigned(assignee.email, actor.fullName, { title: ticket.title, id: ticket.id })
+      await this.mails.assigned(assignee.email, actor.fullName, {
+        title: ticket.title,
+        id: ticket.id,
+      })
     } catch {
       // Best-effort.
     }

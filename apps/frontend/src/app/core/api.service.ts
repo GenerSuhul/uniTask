@@ -29,6 +29,7 @@ export interface Ticket {
   sprintId: number | null;
   createdAt: string;
   updatedAt: string | null;
+  archivedAt: string | null;
   creator?: User;
   assignee?: User | null;
   comments?: TicketComment[];

@@ -25,11 +25,17 @@ import { ApiService } from '../../core/api.service';
     </section>
     <h2 class="section-title">Tu espacio, organizado</h2>
     <div class="module-grid">
+      <a class="module-card actionable" routerLink="/team"
+        ><span class="module-icon">♧</span><span class="tag">DISPONIBLE</span>
+        <h3>Equipo Scrum</h3>
+        <p>Define el objetivo, integrantes y responsabilidades del equipo.</p>
+        <strong>Configurar equipo →</strong></a
+      >
       @if (api.user()?.role?.slug === 'product_owner') {
         <a class="module-card actionable" routerLink="/users"
           ><span class="module-icon">♧</span><span class="tag">DISPONIBLE</span>
-          <h3>Personas y roles</h3>
-          <p>Administra los accesos y las responsabilidades de tu equipo.</p>
+          <h3>Cuentas y roles</h3>
+          <p>Crea accesos antes de incorporar personas al equipo Scrum.</p>
           <strong>Abrir directorio →</strong></a
         >
       }

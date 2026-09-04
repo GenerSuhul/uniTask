@@ -5,6 +5,7 @@ const Auth = () => import('#controllers/auth_controller')
 const Users = () => import('#controllers/users_controller')
 const Tickets = () => import('#controllers/tickets_controller')
 const TicketComments = () => import('#controllers/ticket_comments_controller')
+const Teams = () => import('#controllers/teams_controller')
 router.get('/api/health', async () => {
   await db.rawQuery('SELECT 1')
   return { status: 'ok', database: 'connected' }
@@ -22,6 +23,16 @@ router
         router.post('/auth/change-password', [Auth, 'change']).use(middleware.rateLimit())
         router.put('/profile', [Auth, 'profile'])
         router.get('/roles', [Users, 'roles'])
+        router.get('/teams', [Teams, 'index'])
+        router
+          .group(() => {
+            router.post('/teams', [Teams, 'store'])
+            router.put('/teams/:id', [Teams, 'update'])
+            router.get('/teams/:id/available-users', [Teams, 'availableUsers'])
+            router.post('/teams/:id/members', [Teams, 'addMember'])
+            router.delete('/teams/:id/members/:userId', [Teams, 'removeMember'])
+          })
+          .use(middleware.role(['product_owner']))
         router
           .group(() => {
             router.get('/users', [Users, 'index'])

@@ -11,8 +11,9 @@ import { ApiService, errorMessage } from '../core/api.service';
       <nav aria-label="Navegación principal">
         <a routerLink="/home" routerLinkActive="selected">⌂ <span>Mi espacio</span></a>
         <a routerLink="/tickets" routerLinkActive="selected">▤ <span>Tickets</span></a>
+        <a routerLink="/team" routerLinkActive="selected">♧ <span>Equipo Scrum</span></a>
         @if (api.user()?.role?.slug === 'product_owner') {
-          <a routerLink="/users" routerLinkActive="selected">♧ <span>Personas y roles</span></a>
+          <a routerLink="/users" routerLinkActive="selected">◎ <span>Cuentas y roles</span></a>
         }
         <a routerLink="/profile" routerLinkActive="selected">○ <span>Mi perfil</span></a>
       </nav>

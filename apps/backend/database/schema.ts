@@ -48,6 +48,36 @@ export class SessionSchema extends BaseModel {
   declare userId: number | null
 }
 
+export class TeamMemberSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'teamId', 'userId'] as const
+  $columns = TeamMemberSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare teamId: number
+  @column()
+  declare userId: number
+}
+
+export class TeamSchema extends BaseModel {
+  static $columns = ['createdAt', 'createdBy', 'goal', 'id', 'name', 'updatedAt'] as const
+  $columns = TeamSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: number
+  @column()
+  declare goal: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class TicketCommentSchema extends BaseModel {
   static $columns = ['content', 'createdAt', 'id', 'ticketId', 'userId'] as const
   $columns = TicketCommentSchema.$columns

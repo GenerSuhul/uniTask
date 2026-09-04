@@ -623,6 +623,17 @@ input[type='checkbox'] {
   border: 1px solid var(--line);
   border-radius: 10px;
 }
+.team-summary h2 {
+  margin: 14px 0 6px;
+  font-size: 24px;
+}
+.team-summary p {
+  margin: 0;
+  max-width: 760px;
+}
+.form-wide {
+  grid-column: 1 / -1;
+}
 .search-row {
   display: flex;
   align-items: center;

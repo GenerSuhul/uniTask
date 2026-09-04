@@ -1,10 +1,11 @@
 import { DateTime } from 'luxon'
-import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
-import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import { BaseModel, column, belongsTo, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import Role from '#models/role'
+import TeamMember from '#models/team_member'
 export default class User extends compose(BaseModel, withAuthFinder(hash)) {
   @column({ isPrimary: true }) declare id: number
   @column() declare fullName: string
@@ -16,6 +17,7 @@ export default class User extends compose(BaseModel, withAuthFinder(hash)) {
   @column.dateTime({ autoCreate: true }) declare createdAt: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true }) declare updatedAt: DateTime | null
   @belongsTo(() => Role) declare role: BelongsTo<typeof Role>
+  @hasMany(() => TeamMember) declare teamMemberships: HasMany<typeof TeamMember>
   get initials() {
     return this.fullName
       .split(' ')

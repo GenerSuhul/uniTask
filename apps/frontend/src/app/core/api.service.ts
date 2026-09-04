@@ -14,6 +14,20 @@ export interface User {
   roleId: number;
   role: Role;
 }
+export interface TeamMembership {
+  id: number;
+  teamId: number;
+  userId: number;
+  user: User;
+}
+export interface Team {
+  id: number;
+  name: string;
+  goal: string | null;
+  createdBy: number;
+  creator?: User;
+  memberships: TeamMembership[];
+}
 export type TicketCategory = 'tarea' | 'mejora' | 'error';
 export type TicketPriority = 'baja' | 'media' | 'alta';
 export type TicketStatus = 'por_hacer' | 'en_proceso' | 'rechazado' | 'finalizado';

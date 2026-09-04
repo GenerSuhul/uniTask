@@ -2,6 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Ticket from '#models/ticket'
 import TicketHistory from '#models/ticket_history'
 import User from '#models/user'
+import Team from '#models/team'
 import TicketService from '#services/ticket_service'
 import {
   ticketStoreValidator,
@@ -23,11 +24,16 @@ export default class TicketsController {
   private service = new TicketService()
 
   async assignableUsers() {
-    const users = await User.query()
+    const query = User.query()
       .where('active', true)
-      .whereHas('role', (query) => query.where('slug', 'developer'))
+      .whereHas('role', (roleQuery) => roleQuery.where('slug', 'developer'))
       .preload('role')
       .orderBy('full_name', 'asc')
+    const team = await Team.first()
+    if (team) {
+      query.whereHas('teamMemberships', (membership) => membership.where('team_id', team.id))
+    }
+    const users = await query
     return { data: users.map((u) => u.serialize()) }
   }
 

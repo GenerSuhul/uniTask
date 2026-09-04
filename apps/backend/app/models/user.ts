@@ -16,5 +16,12 @@ export default class User extends compose(BaseModel, withAuthFinder(hash)) {
   @column.dateTime({ autoCreate: true }) declare createdAt: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true }) declare updatedAt: DateTime | null
   @belongsTo(() => Role) declare role: BelongsTo<typeof Role>
-  get initials() { return this.fullName.split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase() }
+  get initials() {
+    return this.fullName
+      .split(' ')
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join('')
+      .toUpperCase()
+  }
 }

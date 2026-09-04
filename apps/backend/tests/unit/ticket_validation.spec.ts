@@ -7,25 +7,23 @@ import {
 
 test('ticket creation requires a valid category and priority', async ({ assert }) => {
   await assert.rejects(() =>
-    ticketStoreValidator.validate({ title: 'Tarea', category: 'invalida', priority: 'media' }),
+    ticketStoreValidator.validate({ title: 'Tarea', category: 'invalida', priority: 'media' })
   )
   await assert.rejects(() =>
-    ticketStoreValidator.validate({ title: 'Tarea', category: 'tarea', priority: 'urgente' }),
+    ticketStoreValidator.validate({ title: 'Tarea', category: 'tarea', priority: 'urgente' })
   )
 })
 
 test('ticket creation rejects empty or short titles', async ({ assert }) => {
   await assert.rejects(() =>
-    ticketStoreValidator.validate({ title: 'xx', category: 'tarea', priority: 'media' }),
+    ticketStoreValidator.validate({ title: 'xx', category: 'tarea', priority: 'media' })
   )
 })
 
 test('ticket status validates against known states', async ({ assert }) => {
   const data = await ticketStatusValidator.validate({ status: 'finalizado' })
   assert.equal(data.status, 'finalizado')
-  await assert.rejects(() =>
-    ticketStatusValidator.validate({ status: 'en_cuarentena' }),
-  )
+  await assert.rejects(() => ticketStatusValidator.validate({ status: 'en_cuarentena' }))
 })
 
 test('comment cannot be empty', async ({ assert }) => {

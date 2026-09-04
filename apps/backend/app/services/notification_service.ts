@@ -37,7 +37,7 @@ export default class NotificationService {
     ticket: { title: string; id: number },
     from: string,
     to: string,
-    comment?: string | null,
+    comment?: string | null
   ) {
     const lines = [
       `Hola.`,
@@ -57,14 +57,14 @@ export default class NotificationService {
     recipientEmail: string,
     actorName: string,
     ticket: { title: string; id: number },
-    changes: string[],
+    changes: string[]
   ) {
     const lines = [
       `Hola.`,
       ``,
       `El ticket #${ticket.id}: "${ticket.title}" fue actualizado:`,
       ``,
-      ...changes.map(c => `- ${c}`),
+      ...changes.map((c) => `- ${c}`),
       ``,
       `Atentamente,`,
       `UniTask · ${actorName}`,

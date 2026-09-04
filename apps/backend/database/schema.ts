@@ -64,7 +64,16 @@ export class TicketCommentSchema extends BaseModel {
 }
 
 export class TicketHistorySchema extends BaseModel {
-  static $columns = ['comment', 'createdAt', 'field', 'id', 'newValue', 'oldValue', 'ticketId', 'userId'] as const
+  static $columns = [
+    'comment',
+    'createdAt',
+    'field',
+    'id',
+    'newValue',
+    'oldValue',
+    'ticketId',
+    'userId',
+  ] as const
   $columns = TicketHistorySchema.$columns
   @column()
   declare comment: string | null
@@ -85,7 +94,20 @@ export class TicketHistorySchema extends BaseModel {
 }
 
 export class TicketSchema extends BaseModel {
-  static $columns = ['archivedAt', 'assigneeId', 'category', 'createdAt', 'creatorId', 'description', 'id', 'priority', 'sprintId', 'status', 'title', 'updatedAt'] as const
+  static $columns = [
+    'archivedAt',
+    'assigneeId',
+    'category',
+    'createdAt',
+    'creatorId',
+    'description',
+    'id',
+    'priority',
+    'sprintId',
+    'status',
+    'title',
+    'updatedAt',
+  ] as const
   $columns = TicketSchema.$columns
   @column.dateTime()
   declare archivedAt: DateTime | null
@@ -114,7 +136,17 @@ export class TicketSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['active', 'authVersion', 'createdAt', 'email', 'fullName', 'id', 'password', 'roleId', 'updatedAt'] as const
+  static $columns = [
+    'active',
+    'authVersion',
+    'createdAt',
+    'email',
+    'fullName',
+    'id',
+    'password',
+    'roleId',
+    'updatedAt',
+  ] as const
   $columns = UserSchema.$columns
   @column()
   declare active: boolean

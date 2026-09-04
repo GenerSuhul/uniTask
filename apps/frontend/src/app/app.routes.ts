@@ -37,6 +37,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },
+      {
+        path: 'tickets',
+        loadComponent: () =>
+          import('./features/tickets/tickets-list.component').then((m) => m.TicketsList),
+      },
+      {
+        path: 'tickets/:id',
+        loadComponent: () =>
+          import('./features/tickets/ticket-detail.component').then((m) => m.TicketDetail),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'home' },
     ],
   },

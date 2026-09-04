@@ -39,10 +39,16 @@ import { ApiService } from '../../core/api.service';
         <p>Tu información, tu rol y la seguridad de tu cuenta.</p>
         <strong>Ver mi cuenta →</strong></a
       >
+      <a class="module-card actionable" routerLink="/tickets"
+        ><span class="module-icon">▤</span><span class="tag">DISPONIBLE · I2</span>
+        <h3>Tickets</h3>
+        <p>Gestiona el inventario de trabajo del equipo: crea, asigna y da seguimiento.</p>
+        <strong>Abrir tickets →</strong></a
+      >
       <article class="module-card">
-        <span class="module-icon">▤</span><span class="tag pending">EN DESARROLLO · I2 / I3</span>
-        <h3>Tickets y sprints</h3>
-        <p>El trabajo de Gadiel y Erik se integrará aquí. Este módulo aún no está disponible.</p>
+        <span class="module-icon">▤</span><span class="tag pending">EN DESARROLLO · I3</span>
+        <h3>Sprints y tablero</h3>
+        <p>La planificación de Erik se integrará aquí. Este módulo aún no está disponible.</p>
         <span class="muted">Próxima integración</span>
       </article>
     </div>`,

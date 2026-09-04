@@ -14,6 +14,45 @@ export interface User {
   roleId: number;
   role: Role;
 }
+export type TicketCategory = 'tarea' | 'mejora' | 'error';
+export type TicketPriority = 'baja' | 'media' | 'alta';
+export type TicketStatus = 'por_hacer' | 'en_proceso' | 'rechazado' | 'finalizado';
+export interface Ticket {
+  id: number;
+  title: string;
+  description: string | null;
+  category: TicketCategory;
+  priority: TicketPriority;
+  status: TicketStatus;
+  creatorId: number;
+  assigneeId: number | null;
+  sprintId: number | null;
+  createdAt: string;
+  updatedAt: string | null;
+  creator?: User;
+  assignee?: User | null;
+  comments?: TicketComment[];
+  histories?: TicketHistory[];
+}
+export interface TicketComment {
+  id: number;
+  ticketId: number;
+  userId: number;
+  content: string;
+  createdAt: string;
+  user?: User;
+}
+export interface TicketHistory {
+  id: number;
+  ticketId: number;
+  userId: number;
+  field: string;
+  oldValue: string | null;
+  newValue: string | null;
+  comment: string | null;
+  createdAt: string;
+  user?: User;
+}
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);

@@ -1,6 +1,6 @@
 # Entorno y verificación local de I1
 
-Fecha: 2026-09-03. Rama: `codex/i1-fundacion-auth`. No representa una entrega completa de I2/I3, Azure o documentos académicos.
+Fecha: 2026-09-04. Rama: `codex/i1-fundacion-auth`. Incluye la integración auditada de I2; no representa una entrega completa de I3, Azure o documentos académicos.
 
 ## Entorno aislado
 
@@ -17,10 +17,12 @@ Después seguir README. `npm run setup` no sobrescribe secretos existentes; gene
 
 ## Evidencia comprobada
 
-- Angular compiló en producción y se abrió en navegador en `http://localhost:5174`.
-- Navegador: login con Gener, dashboard, directorio con usuario real, perfil; captura móvil 375px sin desbordamiento visible. Sin excepciones JavaScript reportadas en estas pantallas.
-- Migraciones y seed ejecutados en MySQL; backend `tsc --noEmit` aprobado.
-- Build de producción Adonis aprobado. Unitarias: 4 validaciones backend y 2 pruebas Angular aprobadas. Vitest usa un solo worker de tipo thread para evitar el timeout de creación de procesos observado en esta laptop.
+- Angular compiló en producción y se abrió en navegador en `http://localhost:5174`; 2 pruebas Vitest aprobadas.
+- Navegador: login con Gener y flujo real de tickets: crear, cambiar estado, comentar y comprobar historial. Modal con foco inicial y cierre por `Escape`; consola sin excepciones.
+- Vista de detalle comprobada en 1440×900, 768×900 y 375×812, sin desbordamiento horizontal. Evidencia en `docs/qa/evidence/`.
+- Auditoría automatizada WCAG 2 A/AA con axe-core: 0 violaciones después de corregir los contrastes de texto secundario. Quedaron 6 elementos como revisión manual/incompleta por iconos y fondos parcialmente superpuestos.
+- Migraciones y seed ejecutados desde cero en MySQL aislado `unitask_test`; backend `lint`, TypeScript y build de producción aprobados.
+- Backend: 17/17 pruebas Japa aprobadas (8 unitarias y 9 funcionales), incluida identidad, CSRF, expiración de sesión/token, permisos de rol/recurso y CRUD/historial de tickets.
 - `npm run test:local`: 31 respuestas verificadas contra Angular → Adonis → MySQL; login válido/inválido, CSRF, anónimo 401, rol insuficiente 403, validación 422, duplicado 409, crear/consultar/buscar/actualizar/desactivar usuario, cambio de contraseña, revocación, correo real en Mailpit, reset y rechazo de reutilización de token.
 - La prueba crea una cuenta QA única y la deja inactiva; no borra usuarios ni trunca tablas. Los correos QA quedan en el buzón local. No es una suite para producción.
 
@@ -44,9 +46,9 @@ Prefijo `/api/v1`; éxito con recurso `{ data: ... }`, mensajes `{ message: ... 
 
 ## Trabajo que no se debe marcar como terminado
 
-- Permisos por recursos y pruebas integradas de tickets/sprints esperan implementación I2/I3.
+- Los permisos por recurso de usuarios y tickets están integrados y probados. Los permisos y pruebas de sprints esperan I3.
 - CI/CD y despliegue Azure no están ejecutados ni certificados; no se provisionaron recursos de pago.
-- Pruebas extensas de accesibilidad, concurrencia multiinstancia y recuperación ante caída de SMTP pendientes. El rate limiter actual es por proceso: para producción compartida requiere almacenamiento común y configuración de proxies confiables.
+- Pruebas con lector de pantalla, concurrencia multiinstancia y recuperación ante caída de SMTP siguen pendientes. El rate limiter actual es por proceso: para producción compartida requiere almacenamiento común y configuración de proxies confiables.
 - SMTP local solo captura correo. Producción requiere proveedor, secretos, TLS y estrategia de entrega/reintentos.
 - El documento académico, diapositivas y cuestionario siguen para la etapa final.
 

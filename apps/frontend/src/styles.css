@@ -12,7 +12,7 @@
   font-size: 14px;
   line-height: 1.6;
   --blue: #153c67;
-  --muted: #706e69;
+  --muted: #65625d;
   --line: #e5e3df;
 }
 * {
@@ -369,7 +369,7 @@ input[type='checkbox'] {
 .workspace-label {
   font-size: 9px;
   letter-spacing: 1.2px;
-  color: #76726b;
+  color: #65615a;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -610,7 +610,7 @@ input[type='checkbox'] {
   padding: 18px 42px;
   border-top: 1px solid var(--line);
   font-size: 10px;
-  color: #858076;
+  color: #65625d;
 }
 .title-row {
   display: flex;

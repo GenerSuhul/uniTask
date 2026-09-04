@@ -43,6 +43,11 @@ import type { TicketHistory } from '../../core/api.service';
 export class TicketHistoryComponent {
   @Input() history: TicketHistory[] = [];
 
+  protected readonly FIELD_ES = FIELD_ES;
+  protected readonly STATUS_ES = STATUS_ES;
+  protected readonly PRIORITY_ES = PRIORITY_ES;
+  protected readonly CATEGORY_ES = CATEGORY_ES;
+
   formatDate(iso: string) {
     return iso ? new Date(iso).toLocaleString('es-GT') : '';
   }

@@ -30,8 +30,8 @@ const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
         <span class="eyebrow">TICKET #{{ ticket()?.id }}</span>
         <h1 class="page-title">{{ ticket()?.title }}</h1>
         <p class="page-description">
-          {{ CATEGORY_ES[ticket()?.category as keyof typeof CATEGORY_ES] }} ·
-          Prioridad {{ PRIORITY_ES[ticket()?.priority as keyof typeof PRIORITY_ES] }}
+          {{ categoryLabel(ticket()!.category) }} ·
+          Prioridad {{ priorityLabel(ticket()!.priority) }}
         </p>
       </div>
       <div class="detail-actions">
@@ -52,7 +52,7 @@ const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
         <div>
           <span class="muted">Estado</span>
           <span class="tag status-{{ ticket()?.status }}">{{
-            STATUS_ES[ticket()?.status as keyof typeof STATUS_ES]
+            statusLabel(ticket()!.status)
           }}</span>
         </div>
         <div>
@@ -159,6 +159,16 @@ export class TicketDetail {
 
   formatDate(iso?: string) {
     return iso ? new Date(iso).toLocaleString('es-GT') : '';
+  }
+
+  categoryLabel(v: string) {
+    return CATEGORY_ES[v as keyof typeof CATEGORY_ES] || v;
+  }
+  priorityLabel(v: string) {
+    return PRIORITY_ES[v as keyof typeof PRIORITY_ES] || v;
+  }
+  statusLabel(v: string) {
+    return STATUS_ES[v as keyof typeof STATUS_ES] || v;
   }
 
   async changeStatus(status: TicketStatus) {

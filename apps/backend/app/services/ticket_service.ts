@@ -1,6 +1,6 @@
 import { Exception } from '@adonisjs/core/exceptions'
 import db from '@adonisjs/lucid/services/db'
-import type { TransactionClientContract } from '@adonisjs/lucid/database'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import Ticket, { type TicketStatus } from '#models/ticket'
 import TicketHistory from '#models/ticket_history'
 import User from '#models/user'

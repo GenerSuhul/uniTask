@@ -36,7 +36,7 @@ npm run dev:frontend
 | Integrante | GitHub | Responsabilidad principal |
 |---|---|---|
 | 1 — Gener | @GenerSuhul | Base, auth, usuarios, roles, shell e integración |
-| 2 — Gadiel | @GadielMilian02 | Tickets, asignación, comentarios, historial y correo |
+| 2 — Gadiel | @EliezerG02 | Tickets, asignación, comentarios, historial y correo |
 | 3 — Erik | @EgarciaR04 | Backlog, sprints, tablero, dashboard y Azure |
 
 Cada uno desarrolla frontend + backend y pruebas de su módulo. El DOCX/documento académico queda para el final. Aceptar la invitación privada para acceder y ser asignable.

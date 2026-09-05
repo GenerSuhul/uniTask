@@ -2,7 +2,9 @@
 
 Responsable: I3, Erik (@EgarciaR04). Issue [#3](https://github.com/GenerSuhul/uniTask/issues/3).
 
-Estado: **contrato definido en documento, sin implementación**. Ningún endpoint existe todavía. Este contrato es el acuerdo que los tres módulos deben respetar cuando se programe; quien necesite desviarse lo cambia aquí primero y avisa al equipo.
+Estado: auth, perfil, usuarios, equipo Scrum, notificaciones y tickets **ya están implementados** por I1 e I2; su comportamiento real se documenta en [verificación local I1](../qa/local-i1.md) e [I2](../qa/local-i2.md). Las rutas de sprints, backlog y dashboard las implementa I3.
+
+Donde este contrato y el código difieran, **manda el código ya integrado en `main`**: las diferencias detectadas están registradas en [desviaciones](deviations.md).
 
 ## Documentos
 
@@ -14,17 +16,18 @@ Estado: **contrato definido en documento, sin implementación**. Ningún endpoin
 
 ## Reparto por módulo
 
-| Módulo | Rutas bajo `/api/v1` | Dueño |
-|---|---|---|
-| Auth | `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/password` | I1 |
-| Usuarios | `/users`, `/users/:id`, `/roles` | I1 |
-| Tickets | `/tickets`, `/tickets/:id`, `/tickets/:id/assignee`, `/tickets/:id/status` | I2 |
-| Comentarios e historial | `/tickets/:id/comments`, `/tickets/:id/history` | I2 |
-| Backlog | `/backlog` | I3 |
-| Sprints | `/sprints`, `/sprints/:id`, `/sprints/:id/members`, `/sprints/:id/tickets`, `/sprints/:id/status`, `/sprints/:id/board`, `/sprints/:id/summary` | I3 |
-| Trazabilidad | `/tickets/:id/sprints` | I3 |
-| Resumen | `/dashboard` | I3 |
-| Salud | `/health` | I1 |
+| Módulo | Rutas | Dueño | Estado |
+|---|---|---|---|
+| Auth | `/auth/login`, `/auth/logout`, `/auth/me`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/change-password` | I1 | Implementado |
+| Usuarios | `/users`, `/users/:id`, `/roles` | I1 | Implementado |
+| Equipo Scrum | `/teams`, `/teams/:id`, `/teams/:id/members`, `/teams/:id/available-users` | I1 | Implementado |
+| Notificaciones | `/notifications`, `/notifications/:id/read`, `/notifications/read-all` | I1 | Implementado |
+| Tickets | `/tickets`, `/tickets/:id`, `/tickets/:id/assignee`, `/tickets/:id/status` | I2 | Implementado |
+| Comentarios e historial | `/tickets/:id/comments`, `/tickets/:id/history` | I2 | Implementado |
+| Backlog | `/backlog` | I3 | Implementado en UT-19 |
+| Sprints | `/sprints`, `/sprints/:id`, `/sprints/:id/members`, `/sprints/:id/tickets`, `/sprints/:id/status`, `/sprints/:id/board`, `/sprints/:id/summary` | I3 | Implementado en UT-18 y UT-20 |
+| Trazabilidad | `/tickets/:id/sprints` | I3 | Implementado en UT-19 |
+| Resumen | `/dashboard` | I3 | Implementado en UT-21 |
 
 ## Decisiones tomadas en UT-03
 

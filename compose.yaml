@@ -1,0 +1,27 @@
+name: unitask
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: unitask
+      MYSQL_USER: unitask
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run npm run setup first}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run npm run setup first}
+    ports:
+      - "127.0.0.1:${DB_PORT:-3308}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u unitask -D unitask -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  mail:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    restart: unless-stopped
+volumes:
+  mysql_data:

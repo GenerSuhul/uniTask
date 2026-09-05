@@ -3,10 +3,23 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../../core/api.service';
-import type { Sprint, SprintMember, SprintRole, Ticket, User } from '../../core/api.service';
+import type {
+  Sprint,
+  SprintMember,
+  SprintRole,
+  Ticket,
+  TicketStatus,
+  User,
+} from '../../core/api.service';
 import { SprintsService, SPRINT_STATUS_ES, SPRINT_ROLE_ES } from './sprints.service';
 import type { BoardColumn, SprintSummary } from './sprints.service';
-import { STATUS_ES, PRIORITY_ES, CATEGORY_ES } from '../tickets/tickets.service';
+import {
+  TicketsService,
+  STATUS_ES,
+  PRIORITY_ES,
+  CATEGORY_ES,
+  ALLOWED_TRANSITIONS,
+} from '../tickets/tickets.service';
 
 @Component({
   selector: 'app-sprint-detail',
@@ -116,10 +129,24 @@ import { STATUS_ES, PRIORITY_ES, CATEGORY_ES } from '../tickets/tickets.service'
         @if (!board().length) {
           <p class="empty" role="status">Cargando tablero…</p>
         } @else {
+          @if (canMoveTickets()) {
+            <p class="muted">
+              Arrastra un ticket a otra columna para cambiar su estado, o usa el selector de cada
+              tarjeta. Solo se ofrecen las transiciones que el servidor permite.
+            </p>
+          }
+          <p class="sr-only" role="status" aria-live="polite">{{ liveMessage() }}</p>
           <div class="board-scroll">
             <div class="board">
               @for (column of board(); track column.status) {
-                <div class="board-column">
+                <div
+                  class="board-column"
+                  [class.drop-target]="isDropTarget(column.status)"
+                  [class.drop-blocked]="isDropBlocked(column.status)"
+                  (dragover)="onDragOver($event, column.status)"
+                  (dragleave)="onDragLeave(column.status)"
+                  (drop)="onDrop($event, column.status)"
+                >
                   <header>
                     <span class="tag status-{{ column.status }}">{{
                       STATUS_ES[column.status]
@@ -127,10 +154,22 @@ import { STATUS_ES, PRIORITY_ES, CATEGORY_ES } from '../tickets/tickets.service'
                     <span class="muted">{{ column.total }}</span>
                   </header>
                   @if (!column.tickets.length) {
-                    <p class="empty-inline">Sin tickets en esta columna.</p>
+                    <p class="empty-inline">
+                      {{
+                        isDropTarget(column.status)
+                          ? 'Suelta aquí para mover el ticket.'
+                          : 'Sin tickets en esta columna.'
+                      }}
+                    </p>
                   } @else {
                     @for (ticket of column.tickets; track ticket.id) {
-                      <article class="board-card">
+                      <article
+                        class="board-card"
+                        [class.dragging]="dragged()?.id === ticket.id"
+                        [attr.draggable]="canMoveTickets() ? 'true' : null"
+                        (dragstart)="onDragStart($event, ticket)"
+                        (dragend)="onDragEnd()"
+                      >
                         <a class="ticket-link" [routerLink]="['/tickets', ticket.id]">
                           <strong>#{{ ticket.id }} {{ ticket.title }}</strong>
                         </a>
@@ -143,6 +182,23 @@ import { STATUS_ES, PRIORITY_ES, CATEGORY_ES } from '../tickets/tickets.service'
                         <small class="muted">{{
                           ticket.assignee?.fullName || 'Sin responsable'
                         }}</small>
+                        @if (canMoveTickets()) {
+                          <label class="sr-only" [attr.for]="'mover-' + ticket.id">
+                            Mover "{{ ticket.title }}" a otro estado
+                          </label>
+                          <select
+                            #mover
+                            class="board-move"
+                            [id]="'mover-' + ticket.id"
+                            [disabled]="busy() || !targetsFor(ticket).length"
+                            (change)="onSelectMove(ticket, mover.value, mover)"
+                          >
+                            <option value="" disabled selected>Mover a…</option>
+                            @for (target of targetsFor(ticket); track target) {
+                              <option [value]="target">{{ STATUS_ES[target] }}</option>
+                            }
+                          </select>
+                        }
                         @if (canManage() && sprint()!.status !== 'finalizado') {
                           <button
                             class="text-button"
@@ -161,8 +217,8 @@ import { STATUS_ES, PRIORITY_ES, CATEGORY_ES } from '../tickets/tickets.service'
             </div>
           </div>
           <p class="muted">
-            El estado de cada ticket se cambia desde su detalle, para que quede registrado en el
-            historial con su comentario.
+            Cada movimiento queda registrado en el historial del ticket. Para dejar un comentario
+            que explique el cambio, hazlo desde el detalle del ticket.
           </p>
         }
       </section>
@@ -285,6 +341,7 @@ import { STATUS_ES, PRIORITY_ES, CATEGORY_ES } from '../tickets/tickets.service'
 })
 export class SprintDetail implements OnInit {
   private sprintsService = inject(SprintsService);
+  private ticketsService = inject(TicketsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   api = inject(ApiService);
@@ -309,6 +366,12 @@ export class SprintDetail implements OnInit {
   closing = signal(false);
   error = signal('');
   message = signal('');
+
+  // Arrastre de tarjetas entre columnas.
+  dragged = signal<Ticket | null>(null);
+  hoveredColumn = signal<TicketStatus | null>(null);
+  /** Se anuncia por región aria-live: el arrastre por sí solo no informa. */
+  liveMessage = signal('');
 
   newMember: { userId: number | null; sprintRole: SprintRole } = {
     userId: null,
@@ -379,6 +442,151 @@ export class SprintDetail implements OnInit {
     // compone el equipo de su sprint. El backend ya excluye a quien participa.
     const result = await this.sprintsService.availableUsers(this.id);
     this.assignable.set(result.data);
+  }
+
+  // --- Mover tickets entre columnas ---------------------------------------
+  // El arrastre es una comodidad; el selector de cada tarjeta hace lo mismo y
+  // es la vía accesible por teclado que exige la guía UI. Ambos terminan en
+  // moveTicket, y la autorización real la resuelve el servidor.
+
+  /** Un sprint cerrado es historia: no se mueve nada dentro de él. */
+  canMoveTickets() {
+    const sprint = this.sprint();
+    return !!sprint && sprint.status !== 'finalizado' && this.canContribute();
+  }
+
+  /**
+   * Product Owner y Scrum Master mueven cualquier ticket del sprint. Un
+   * desarrollador solo los suyos, igual que en el detalle del ticket.
+   */
+  private canContribute(ticket?: Ticket) {
+    const user = this.api.user();
+    if (!user) return false;
+    if (user.role.slug === 'product_owner' || user.role.slug === 'scrum_master') return true;
+    if (!ticket) return true;
+    return ticket.creatorId === user.id || ticket.assigneeId === user.id;
+  }
+
+  /** Destinos que el servidor aceptaría desde el estado actual del ticket. */
+  targetsFor(ticket: Ticket): TicketStatus[] {
+    if (!this.canMoveTickets() || !this.canContribute(ticket)) return [];
+    return ALLOWED_TRANSITIONS[ticket.status] ?? [];
+  }
+
+  isDropTarget(status: TicketStatus) {
+    const ticket = this.dragged();
+    return !!ticket && this.hoveredColumn() === status && this.targetsFor(ticket).includes(status);
+  }
+
+  isDropBlocked(status: TicketStatus) {
+    const ticket = this.dragged();
+    return (
+      !!ticket &&
+      this.hoveredColumn() === status &&
+      ticket.status !== status &&
+      !this.targetsFor(ticket).includes(status)
+    );
+  }
+
+  onDragStart(event: DragEvent, ticket: Ticket) {
+    if (!this.canMoveTickets() || !this.canContribute(ticket)) {
+      event.preventDefault();
+      return;
+    }
+    this.dragged.set(ticket);
+    // Sin datos en el portapapeles algunos navegadores cancelan el arrastre.
+    event.dataTransfer?.setData('text/plain', String(ticket.id));
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  onDragEnd() {
+    this.dragged.set(null);
+    this.hoveredColumn.set(null);
+  }
+
+  onDragOver(event: DragEvent, status: TicketStatus) {
+    const ticket = this.dragged();
+    if (!ticket) return;
+    this.hoveredColumn.set(status);
+    if (!this.targetsFor(ticket).includes(status)) {
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'none';
+      return;
+    }
+    // Sin preventDefault el navegador no considera la zona como destino válido.
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  }
+
+  onDragLeave(status: TicketStatus) {
+    if (this.hoveredColumn() === status) this.hoveredColumn.set(null);
+  }
+
+  onDrop(event: DragEvent, status: TicketStatus) {
+    event.preventDefault();
+    const ticket = this.dragged();
+    this.onDragEnd();
+    if (!ticket || ticket.status === status) return;
+    if (!this.targetsFor(ticket).includes(status)) {
+      this.liveMessage.set(
+        `No se permite pasar de "${STATUS_ES[ticket.status]}" a "${STATUS_ES[status]}".`,
+      );
+      this.error.set(this.liveMessage());
+      return;
+    }
+    void this.moveTicket(ticket, status);
+  }
+
+  onSelectMove(ticket: Ticket, status: string, select: HTMLSelectElement) {
+    if (!status) return;
+    // Vuelve a "Mover a…": el selector es una acción, no el estado del ticket.
+    select.value = '';
+    void this.moveTicket(ticket, status as TicketStatus);
+  }
+
+  /**
+   * Mueve la tarjeta de inmediato y confirma contra la API. Si el servidor la
+   * rechaza, se recarga el tablero para volver al estado real en vez de
+   * quedarse con una posición que no existe.
+   */
+  private async moveTicket(ticket: Ticket, status: TicketStatus) {
+    const previous = ticket.status;
+    this.applyLocalMove(ticket.id, status);
+    this.busy.set(true);
+    this.error.set('');
+    this.message.set('');
+    try {
+      await this.ticketsService.changeStatus(ticket.id, status);
+      this.liveMessage.set(`"${ticket.title}" pasó a ${STATUS_ES[status]}.`);
+      this.message.set(this.liveMessage());
+      await this.load();
+    } catch (e) {
+      this.applyLocalMove(ticket.id, previous);
+      this.error.set(errorMessage(e));
+      this.liveMessage.set(`No se pudo mover "${ticket.title}". ${this.error()}`);
+      await this.load();
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Reubica la tarjeta en el tablero ya cargado, sin esperar al servidor. */
+  private applyLocalMove(ticketId: number, status: TicketStatus) {
+    const columns = this.board().map((column) => ({ ...column, tickets: [...column.tickets] }));
+    let moved: Ticket | undefined;
+    for (const column of columns) {
+      const index = column.tickets.findIndex((t) => t.id === ticketId);
+      if (index === -1) continue;
+      moved = { ...column.tickets[index], status };
+      column.tickets.splice(index, 1);
+      column.total = column.tickets.length;
+      break;
+    }
+    if (!moved) return;
+    const target = columns.find((column) => column.status === status);
+    if (!target) return;
+    target.tickets = [...target.tickets, moved];
+    target.total = target.tickets.length;
+    this.board.set(columns);
   }
 
   toggle(ticketId: number) {

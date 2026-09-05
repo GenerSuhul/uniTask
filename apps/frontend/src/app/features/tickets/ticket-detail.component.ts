@@ -1,7 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { TicketsService, STATUS_ES, CATEGORY_ES, PRIORITY_ES } from './tickets.service';
+import {
+  TicketsService,
+  STATUS_ES,
+  CATEGORY_ES,
+  PRIORITY_ES,
+  ALLOWED_TRANSITIONS,
+} from './tickets.service';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { TicketFormModal } from './ticket-form-modal.component';
 import { TicketComments } from './ticket-comments.component';
@@ -16,13 +22,6 @@ import type {
   TicketStatus,
   User,
 } from '../../core/api.service';
-
-const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
-  por_hacer: ['en_proceso', 'rechazado'],
-  en_proceso: ['finalizado', 'rechazado', 'por_hacer'],
-  rechazado: ['por_hacer', 'en_proceso'],
-  finalizado: ['por_hacer'],
-};
 
 @Component({
   selector: 'app-ticket-detail',
@@ -191,7 +190,7 @@ export class TicketDetail {
 
   allowedNext() {
     const t = this.ticket();
-    return t && this.canContribute() ? (ALLOWED[t.status] ?? []) : [];
+    return t && this.canContribute() ? (ALLOWED_TRANSITIONS[t.status] ?? []) : [];
   }
 
   canAssign() {

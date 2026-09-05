@@ -1471,3 +1471,50 @@ td {
     grid-template-columns: 1fr;
   }
 }
+
+/* Arrastre de tarjetas entre columnas del tablero — I3 (UT-21).
+   El arrastre es una comodidad: el selector .board-move de cada tarjeta hace
+   lo mismo y es la vía accesible por teclado. */
+.board-card[draggable='true'] {
+  cursor: grab;
+}
+.board-card[draggable='true']:active {
+  cursor: grabbing;
+}
+.board-card.dragging {
+  opacity: 0.45;
+}
+.board-column.drop-target {
+  border-color: var(--blue);
+  background: #eef3f9;
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+/* Destino no permitido por las transiciones del servidor: se avisa antes de
+   soltar, en vez de dejar intentarlo y devolver un error. */
+.board-column.drop-blocked {
+  border-color: #d8b4bb;
+  background: #fcf3f4;
+}
+.board-column.drop-blocked .empty-inline::after {
+  content: ' Esta transición no está permitida.';
+  color: #9f1d2d;
+}
+.board-move {
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: 12px;
+  border: 1px solid #d8d6d1;
+  border-radius: 6px;
+  background: white;
+  width: 100%;
+}
+.board-move:disabled {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-card,
+  .board-column {
+    transition: none;
+  }
+}

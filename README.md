@@ -33,8 +33,9 @@ npm run dev:frontend
   |---|---|---|
   | `gener@unitask.local` | Gener Suhul | Product Owner |
   | `egarciar56@miumg.edu.gt` | Eric Garcia | Scrum Master |
+  | `egadiel@unitask.local` | Eliezer Gadiel | Developer |
 
-  Ambas quedan dentro del equipo Scrum, requisito para aparecer en los selectores de asignación. `node ace db:seed` se puede repetir sin duplicar cuentas, y el seed de personas no se ejecuta en el entorno de pruebas.
+  Las tres quedan dentro del equipo Scrum, requisito para aparecer en los selectores de asignación. `node ace db:seed` se puede repetir sin duplicar cuentas, y el seed de personas no se ejecuta en el entorno de pruebas.
 - MySQL: `127.0.0.1:3308`, base `unitask`, volumen independiente `unitask_mysql_data`.
 - Detener contenedores conservando datos: `npm run db:stop`. No usar `down -v` salvo querer borrar la BD.
 - En esta laptop existe Node portable en `%LOCALAPPDATA%/uniTask/tools/node-v24.20.0-win-x64`; solo se añadió al PATH de los procesos del proyecto, no al PATH global.

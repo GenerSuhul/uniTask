@@ -6,7 +6,7 @@ import User from '#models/user'
 import env from '#start/env'
 
 /**
- * Cuentas de trabajo en local: el Product Owner y el Scrum Master del equipo.
+ * Cuentas de trabajo en local, una por cada rol del equipo.
  *
  * Gener también lo crea `main_seeder`; aquí se repite de forma idempotente para
  * que este seeder sea autosuficiente. Al resolverse por correo, no se duplica.
@@ -28,6 +28,7 @@ export default class extends BaseSeeder {
     const people = [
       { fullName: 'Gener Suhul', email: 'gener@unitask.local', role: 'product_owner' },
       { fullName: 'Eric Garcia', email: 'egarciar56@miumg.edu.gt', role: 'scrum_master' },
+      { fullName: 'Eliezer Gadiel', email: 'egadiel@unitask.local', role: 'developer' },
     ] as const
 
     const team = await Team.query().orderBy('id', 'asc').first()

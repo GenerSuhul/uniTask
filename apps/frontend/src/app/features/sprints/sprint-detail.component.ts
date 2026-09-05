@@ -182,22 +182,25 @@ import {
                         <small class="muted">{{
                           ticket.assignee?.fullName || 'Sin responsable'
                         }}</small>
-                        @if (canMoveTickets()) {
-                          <label class="sr-only" [attr.for]="'mover-' + ticket.id">
-                            Mover "{{ ticket.title }}" a otro estado
-                          </label>
-                          <select
-                            #mover
-                            class="board-move"
-                            [id]="'mover-' + ticket.id"
-                            [disabled]="busy() || !targetsFor(ticket).length"
-                            (change)="onSelectMove(ticket, mover.value, mover)"
-                          >
-                            <option value="" disabled selected>Mover a…</option>
+                        @if (targetsFor(ticket).length) {
+                          <!-- Alternativa al arrastre para teclado y lectores de
+                               pantalla. Permanece oculta hasta que la tarjeta
+                               recibe el cursor o el foco, para no recargar el
+                               tablero visualmente. -->
+                          <div class="board-card-actions">
                             @for (target of targetsFor(ticket); track target) {
-                              <option [value]="target">{{ STATUS_ES[target] }}</option>
+                              <button
+                                class="chip-move"
+                                [disabled]="isMoving(ticket.id)"
+                                (click)="moveTicket(ticket, target)"
+                                [attr.aria-label]="
+                                  'Mover ' + ticket.title + ' a ' + STATUS_ES[target]
+                                "
+                              >
+                                {{ STATUS_ES[target] }}
+                              </button>
                             }
-                          </select>
+                          </div>
                         }
                         @if (canManage() && sprint()!.status !== 'finalizado') {
                           <button
@@ -370,6 +373,8 @@ export class SprintDetail implements OnInit {
   // Arrastre de tarjetas entre columnas.
   dragged = signal<Ticket | null>(null);
   hoveredColumn = signal<TicketStatus | null>(null);
+  /** Tickets con un cambio de estado en vuelo; no bloquean el resto del tablero. */
+  moving = signal<Set<number>>(new Set());
   /** Se anuncia por región aria-live: el arrastre por sí solo no informa. */
   liveMessage = signal('');
 
@@ -536,36 +541,41 @@ export class SprintDetail implements OnInit {
     void this.moveTicket(ticket, status);
   }
 
-  onSelectMove(ticket: Ticket, status: string, select: HTMLSelectElement) {
-    if (!status) return;
-    // Vuelve a "Mover a…": el selector es una acción, no el estado del ticket.
-    select.value = '';
-    void this.moveTicket(ticket, status as TicketStatus);
+  isMoving(ticketId: number) {
+    return this.moving().has(ticketId);
+  }
+
+  private markMoving(ticketId: number, active: boolean) {
+    const next = new Set(this.moving());
+    if (active) next.add(ticketId);
+    else next.delete(ticketId);
+    this.moving.set(next);
   }
 
   /**
-   * Mueve la tarjeta de inmediato y confirma contra la API. Si el servidor la
-   * rechaza, se recarga el tablero para volver al estado real en vez de
-   * quedarse con una posición que no existe.
+   * Mueve la tarjeta en el acto y confirma contra la API en segundo plano. No
+   * se recarga el tablero: la pantalla ya refleja el resultado y volver a
+   * pedirlo todo haría parpadear la vista en cada arrastre.
+   *
+   * Si el servidor rechaza el cambio, la tarjeta vuelve a su columna anterior
+   * y se muestra el motivo, también sin recargar.
    */
-  private async moveTicket(ticket: Ticket, status: TicketStatus) {
+  async moveTicket(ticket: Ticket, status: TicketStatus) {
+    if (this.isMoving(ticket.id)) return;
     const previous = ticket.status;
     this.applyLocalMove(ticket.id, status);
-    this.busy.set(true);
+    this.markMoving(ticket.id, true);
     this.error.set('');
     this.message.set('');
     try {
       await this.ticketsService.changeStatus(ticket.id, status);
       this.liveMessage.set(`"${ticket.title}" pasó a ${STATUS_ES[status]}.`);
-      this.message.set(this.liveMessage());
-      await this.load();
     } catch (e) {
       this.applyLocalMove(ticket.id, previous);
       this.error.set(errorMessage(e));
       this.liveMessage.set(`No se pudo mover "${ticket.title}". ${this.error()}`);
-      await this.load();
     } finally {
-      this.busy.set(false);
+      this.markMoving(ticket.id, false);
     }
   }
 

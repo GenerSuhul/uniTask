@@ -773,7 +773,7 @@ table {
 th {
   font-size: 9px;
   letter-spacing: 1px;
-  color: #8a847c;
+  color: #625f5a;
   background: #fcfbfa;
   font-weight: 500;
   padding: 14px 22px;
@@ -992,6 +992,14 @@ td {
   .workspace-top {
     height: 54px;
     padding: 0 22px;
+  }
+  .notification-panel {
+    position: fixed;
+    top: 218px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-height: calc(100dvh - 234px);
   }
   .content {
     padding: 26px 20px;

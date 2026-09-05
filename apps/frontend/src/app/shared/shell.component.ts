@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ApiService, errorMessage } from '../core/api.service';
+import { NotificationsComponent } from './notifications.component';
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, NotificationsComponent],
   template: ` <div class="workspace">
     <aside class="sidebar">
       <a class="brand" routerLink="/home"><span class="brand-icon">u.</span>uniTask</a>
@@ -32,8 +33,11 @@ import { ApiService, errorMessage } from '../core/api.service';
     </aside>
     <div class="workspace-content">
       <header class="workspace-top">
-        <span>Mi equipo <span class="muted"> / uniTask</span></span
-        ><button class="text-button" (click)="logout()">Cerrar sesión ↗</button>
+        <span>Mi equipo <span class="muted"> / uniTask</span></span>
+        <div class="top-actions">
+          <app-notifications />
+          <button class="text-button" (click)="logout()">Cerrar sesión ↗</button>
+        </div>
       </header>
       @if (error()) {
         <p class="alert error" role="alert">{{ error() }}</p>

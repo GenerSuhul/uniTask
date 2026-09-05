@@ -7,6 +7,39 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class NotificationSchema extends BaseModel {
+  static $columns = [
+    'createdAt',
+    'dedupeKey',
+    'id',
+    'message',
+    'readAt',
+    'ticketId',
+    'title',
+    'type',
+    'userId',
+  ] as const
+  $columns = NotificationSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare dedupeKey: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare message: string
+  @column.dateTime()
+  declare readAt: DateTime | null
+  @column()
+  declare ticketId: number | null
+  @column()
+  declare title: string
+  @column()
+  declare type: string
+  @column()
+  declare userId: number
+}
+
 export class PasswordResetTokenSchema extends BaseModel {
   static $columns = ['createdAt', 'expiresAt', 'id', 'tokenHash', 'usedAt', 'userId'] as const
   $columns = PasswordResetTokenSchema.$columns

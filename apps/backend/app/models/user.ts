@@ -6,6 +6,7 @@ import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import Role from '#models/role'
 import TeamMember from '#models/team_member'
+import Notification from '#models/notification'
 export default class User extends compose(BaseModel, withAuthFinder(hash)) {
   @column({ isPrimary: true }) declare id: number
   @column() declare fullName: string
@@ -18,6 +19,7 @@ export default class User extends compose(BaseModel, withAuthFinder(hash)) {
   @column.dateTime({ autoCreate: true, autoUpdate: true }) declare updatedAt: DateTime | null
   @belongsTo(() => Role) declare role: BelongsTo<typeof Role>
   @hasMany(() => TeamMember) declare teamMemberships: HasMany<typeof TeamMember>
+  @hasMany(() => Notification) declare notifications: HasMany<typeof Notification>
   get initials() {
     return this.fullName
       .split(' ')

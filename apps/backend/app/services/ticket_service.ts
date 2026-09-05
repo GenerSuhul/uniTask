@@ -5,6 +5,7 @@ import Ticket, { type TicketStatus } from '#models/ticket'
 import TicketHistory from '#models/ticket_history'
 import User from '#models/user'
 import NotificationService from '#services/notification_service'
+import Team from '#models/team'
 import { DateTime } from 'luxon'
 
 export const TICKET_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
@@ -51,18 +52,23 @@ export default class TicketService {
     newValue: string | null,
     comment?: string | null
   ) {
-    await TicketHistory.create(
+    const history = await TicketHistory.create(
       { ticketId, userId, field, oldValue, newValue, comment: comment ?? null },
       { client: trx }
     )
+    return history.id
   }
 
   private async assertActiveUser(id: number) {
-    const exists = await User.query()
+    const query = User.query()
       .where('id', id)
       .where('active', true)
-      .whereHas('role', (query) => query.where('slug', 'developer'))
-      .first()
+      .whereHas('role', (roleQuery) => roleQuery.where('slug', 'developer'))
+    const team = await Team.first()
+    if (team) {
+      query.whereHas('teamMemberships', (membership) => membership.where('team_id', team.id))
+    }
+    const exists = await query.first()
     if (!exists)
       throw new Exception('El responsable seleccionado no existe.', {
         status: 422,
@@ -91,23 +97,33 @@ export default class TicketService {
   ) {
     if (input.assigneeId) await this.assertActiveUser(input.assigneeId)
     let ticket!: Ticket
+    let assignmentEventId: number | null = null
     await db.transaction(async (trx) => {
       ticket = await Ticket.create(
         { ...input, status: 'por_hacer', creatorId: actor.id, sprintId: null },
         { client: trx }
       )
       await this.record(trx, ticket.id, actor.id, 'created', null, 'Ticket creado')
-      if (input.assigneeId)
-        await this.record(trx, ticket.id, actor.id, 'assignee', null, String(input.assigneeId))
+      if (input.assigneeId) {
+        assignmentEventId = await this.record(
+          trx,
+          ticket.id,
+          actor.id,
+          'assignee',
+          null,
+          String(input.assigneeId)
+        )
+      }
     })
     if (input.assigneeId) {
-      await this.mailAssigned(ticket.id, input.assigneeId, actor)
+      await this.mailAssigned(ticket.id, input.assigneeId, actor, assignmentEventId!)
     }
     return ticket
   }
 
   async assign(ticket: Ticket, assigneeId: number | null, actor: User) {
     if (assigneeId) await this.assertActiveUser(assigneeId)
+    let assignmentEventId: number | null = null
     await db.transaction(async (trx) => {
       const locked = await Ticket.query({ client: trx })
         .where('id', ticket.id)
@@ -119,13 +135,16 @@ export default class TicketService {
       const next = assigneeId ? String(assigneeId) : null
       locked.assigneeId = assigneeId
       await locked.save()
-      await this.record(trx, ticket.id, actor.id, 'assignee', previous, next)
+      assignmentEventId = await this.record(trx, ticket.id, actor.id, 'assignee', previous, next)
     })
-    if (assigneeId) await this.mailAssigned(ticket.id, assigneeId, actor)
+    if (assigneeId && assignmentEventId) {
+      await this.mailAssigned(ticket.id, assigneeId, actor, assignmentEventId)
+    }
   }
 
   async changeStatus(ticket: Ticket, status: TicketStatus, actor: User, comment?: string | null) {
     let previous!: TicketStatus
+    let statusEventId: number | null = null
     await db.transaction(async (trx) => {
       const locked = await Ticket.query({ client: trx })
         .where('id', ticket.id)
@@ -143,7 +162,15 @@ export default class TicketService {
       previous = locked.status
       locked.status = status
       await locked.save()
-      await this.record(trx, ticket.id, actor.id, 'status', previous, status, comment ?? null)
+      statusEventId = await this.record(
+        trx,
+        ticket.id,
+        actor.id,
+        'status',
+        previous,
+        status,
+        comment ?? null
+      )
     })
     if (previous && ticket.assigneeId) {
       const assignee = await User.query()
@@ -153,12 +180,13 @@ export default class TicketService {
       if (assignee) {
         try {
           await this.mails.statusChanged(
-            assignee.email,
+            assignee,
             actor.fullName,
             { title: ticket.title, id: ticket.id },
             previous,
             status,
-            comment
+            comment,
+            statusEventId!
           )
         } catch {
           // Best-effort: no debe romper el flujo si falla el SMTP.
@@ -176,6 +204,8 @@ export default class TicketService {
     if (assigneeId !== undefined && assigneeId !== null) await this.assertActiveUser(assigneeId)
     const labels: string[] = []
     let assignmentChanged = false
+    let assignmentEventId: number | null = null
+    let updateEventId: number | null = null
     await db.transaction(async (trx) => {
       const locked = await Ticket.query({ client: trx })
         .where('id', ticket.id)
@@ -185,11 +215,18 @@ export default class TicketService {
       for (const [field, next] of Object.entries(patch)) {
         const previous = locked[field as keyof Ticket] as string | null
         if (previous === next) continue
-        await this.record(trx, ticket.id, actor.id, field, previous, next as string | null)
+        updateEventId = await this.record(
+          trx,
+          ticket.id,
+          actor.id,
+          field,
+          previous,
+          next as string | null
+        )
         labels.push(FIELD_ES[field] ?? field)
       }
       if (assigneeId !== undefined && locked.assigneeId !== assigneeId) {
-        await this.record(
+        assignmentEventId = await this.record(
           trx,
           ticket.id,
           actor.id,
@@ -203,8 +240,10 @@ export default class TicketService {
       if (labels.length || assignmentChanged) await locked.merge(patch).save()
     })
     await ticket.refresh()
-    if (assignmentChanged && assigneeId) await this.mailAssigned(ticket.id, assigneeId, actor)
-    await this.notifyUpdate(ticket, labels, actor)
+    if (assignmentChanged && assigneeId && assignmentEventId) {
+      await this.mailAssigned(ticket.id, assigneeId, actor, assignmentEventId)
+    }
+    if (updateEventId) await this.notifyUpdate(ticket, labels, actor, updateEventId)
     return labels
   }
 
@@ -221,30 +260,33 @@ export default class TicketService {
     })
   }
 
-  async notifyUpdate(ticket: Ticket, changes: string[], actor: User) {
+  async notifyUpdate(ticket: Ticket, changes: string[], actor: User, eventId: number) {
     if (!changes.length || !ticket.assigneeId) return
     const assignee = await User.query().where('id', ticket.assigneeId).where('active', true).first()
     if (!assignee) return
     try {
       await this.mails.updated(
-        assignee.email,
+        assignee,
         actor.fullName,
         { title: ticket.title, id: ticket.id },
-        changes
+        changes,
+        eventId
       )
     } catch {
       // Best-effort.
     }
   }
 
-  private async mailAssigned(ticketId: number, assigneeId: number, actor: User) {
+  private async mailAssigned(ticketId: number, assigneeId: number, actor: User, eventId: number) {
     try {
       const assignee = await User.findOrFail(assigneeId)
       const ticket = await Ticket.findOrFail(ticketId)
-      await this.mails.assigned(assignee.email, actor.fullName, {
-        title: ticket.title,
-        id: ticket.id,
-      })
+      await this.mails.assigned(
+        assignee,
+        actor.fullName,
+        { title: ticket.title, id: ticket.id },
+        eventId
+      )
     } catch {
       // Best-effort.
     }

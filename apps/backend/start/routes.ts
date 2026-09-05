@@ -6,6 +6,7 @@ const Users = () => import('#controllers/users_controller')
 const Tickets = () => import('#controllers/tickets_controller')
 const TicketComments = () => import('#controllers/ticket_comments_controller')
 const Teams = () => import('#controllers/teams_controller')
+const Notifications = () => import('#controllers/notifications_controller')
 router.get('/api/health', async () => {
   await db.rawQuery('SELECT 1')
   return { status: 'ok', database: 'connected' }
@@ -24,6 +25,9 @@ router
         router.put('/profile', [Auth, 'profile'])
         router.get('/roles', [Users, 'roles'])
         router.get('/teams', [Teams, 'index'])
+        router.get('/notifications', [Notifications, 'index'])
+        router.put('/notifications/read-all', [Notifications, 'markAllRead'])
+        router.put('/notifications/:id/read', [Notifications, 'markRead'])
         router
           .group(() => {
             router.post('/teams', [Teams, 'store'])

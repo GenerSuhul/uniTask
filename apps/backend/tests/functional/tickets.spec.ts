@@ -1,6 +1,8 @@
 import { test } from '@japa/runner'
 import User from '#models/user'
 import Ticket from '#models/ticket'
+import Team from '#models/team'
+import TeamMember from '#models/team_member'
 
 async function makeUser(overrides: Partial<any> = {}) {
   const role = await import('#models/role').then((m) => m.default)
@@ -10,7 +12,7 @@ async function makeUser(overrides: Partial<any> = {}) {
   const roleId = r === 'product_owner' ? productOwner.id : developer.id
   const email =
     overrides.email ?? `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@test.local`
-  return User.create({
+  const created = await User.create({
     fullName: overrides.fullName ?? 'Usuario de prueba',
     email,
     password: 'strong-test-password',
@@ -18,6 +20,11 @@ async function makeUser(overrides: Partial<any> = {}) {
     active: true,
     authVersion: 1,
   })
+  if (r === 'developer') {
+    const team = await Team.first()
+    if (team) await TeamMember.firstOrCreate({ teamId: team.id, userId: created.id })
+  }
+  return created
 }
 
 test('product owner can create, assign and change a ticket status', async ({ client, assert }) => {

@@ -28,6 +28,16 @@ export interface Team {
   creator?: User;
   memberships: TeamMembership[];
 }
+export interface AppNotification {
+  id: number;
+  userId: number;
+  ticketId: number | null;
+  type: 'ticket_assigned' | 'ticket_status' | 'ticket_updated';
+  title: string;
+  message: string;
+  readAt: string | null;
+  createdAt: string;
+}
 export type TicketCategory = 'tarea' | 'mejora' | 'error';
 export type TicketPriority = 'baja' | 'media' | 'alta';
 export type TicketStatus = 'por_hacer' | 'en_proceso' | 'rechazado' | 'finalizado';

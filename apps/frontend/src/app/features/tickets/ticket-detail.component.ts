@@ -1,11 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { TicketsService, STATUS_ES, CATEGORY_ES, PRIORITY_ES } from './tickets.service';
+import {
+  TicketsService,
+  STATUS_ES,
+  CATEGORY_ES,
+  PRIORITY_ES,
+  ALLOWED_TRANSITIONS,
+} from './tickets.service';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { TicketFormModal } from './ticket-form-modal.component';
 import { TicketComments } from './ticket-comments.component';
 import { TicketHistoryComponent } from './ticket-history.component';
+import { TicketSprintTrace } from '../sprints/ticket-sprint-trace.component';
+import { SprintsService } from '../sprints/sprints.service';
+import type { TicketSprint } from '../../core/api.service';
 import type {
   Ticket,
   TicketComment,
@@ -14,16 +23,16 @@ import type {
   User,
 } from '../../core/api.service';
 
-const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
-  por_hacer: ['en_proceso', 'rechazado'],
-  en_proceso: ['finalizado', 'rechazado', 'por_hacer'],
-  rechazado: ['por_hacer', 'en_proceso'],
-  finalizado: ['por_hacer'],
-};
-
 @Component({
   selector: 'app-ticket-detail',
-  imports: [FormsModule, RouterLink, TicketFormModal, TicketComments, TicketHistoryComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TicketFormModal,
+    TicketComments,
+    TicketHistoryComponent,
+    TicketSprintTrace,
+  ],
   template: ` @if (loading()) {
       <p class="empty" role="status">Cargando ticket…</p>
     } @else if (!ticket()) {
@@ -124,6 +133,7 @@ const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
         [canComment]="canContribute()"
         (added)="onCommentAdded($event)"
       />
+      <app-ticket-sprint-trace [participations]="participations()" />
       <app-ticket-history [history]="histories()" />
       @if (modal()) {
         <app-ticket-form-modal
@@ -141,6 +151,7 @@ export class TicketDetail {
   route = inject(ActivatedRoute);
   router = inject(Router);
   service = inject(TicketsService);
+  sprintsService = inject(SprintsService);
   protected readonly STATUS_ES = STATUS_ES;
   protected readonly CATEGORY_ES = CATEGORY_ES;
   protected readonly PRIORITY_ES = PRIORITY_ES;
@@ -148,6 +159,7 @@ export class TicketDetail {
   ticket = signal<Ticket | null>(null);
   comments = signal<TicketComment[]>([]);
   histories = signal<TicketHistory[]>([]);
+  participations = signal<TicketSprint[]>([]);
   users = signal<User[]>([]);
   loading = signal(true);
   error = signal('');
@@ -168,6 +180,7 @@ export class TicketDetail {
       this.ticket.set(r.data);
       this.comments.set(r.data.comments ?? []);
       this.histories.set(r.data.histories ?? []);
+      this.participations.set((await this.sprintsService.ticketParticipations(id)).data);
     } catch (e) {
       this.error.set(errorMessage(e));
     } finally {
@@ -177,7 +190,7 @@ export class TicketDetail {
 
   allowedNext() {
     const t = this.ticket();
-    return t && this.canContribute() ? (ALLOWED[t.status] ?? []) : [];
+    return t && this.canContribute() ? (ALLOWED_TRANSITIONS[t.status] ?? []) : [];
   }
 
   canAssign() {

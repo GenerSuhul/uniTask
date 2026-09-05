@@ -28,11 +28,51 @@ export interface Team {
   creator?: User;
   memberships: TeamMembership[];
 }
+export type SprintStatus = 'creado' | 'en_proceso' | 'finalizado';
+export type SprintRole = 'product_owner' | 'scrum_master' | 'developer';
+export type LeftReason = 'sprint_closed' | 'removed';
+export interface Sprint {
+  id: number;
+  name: string;
+  goal: string | null;
+  status: SprintStatus;
+  plannedStartDate: string | null;
+  plannedEndDate: string | null;
+  startedAt: string | null;
+  closedAt: string | null;
+  createdBy: number;
+  createdAt: string;
+  updatedAt: string | null;
+  creator?: User;
+  memberships?: SprintMember[];
+  meta?: { members_count?: number; tickets_count?: number };
+}
+export interface SprintMember {
+  id: number;
+  sprintId: number;
+  userId: number;
+  sprintRole: SprintRole;
+  joinedAt: string;
+  leftAt: string | null;
+  leftReason: LeftReason | null;
+  user?: User;
+  assignedTickets?: number;
+}
+export interface TicketSprint {
+  id: number;
+  ticketId: number;
+  sprintId: number;
+  joinedAt: string;
+  leftAt: string | null;
+  leftReason: LeftReason | null;
+  statusAtExit: TicketStatus | null;
+  sprint?: Sprint;
+}
 export interface AppNotification {
   id: number;
   userId: number;
   ticketId: number | null;
-  type: 'ticket_assigned' | 'ticket_status' | 'ticket_updated';
+  type: 'ticket_assigned' | 'ticket_status' | 'ticket_updated' | 'sprint_event';
   title: string;
   message: string;
   readAt: string | null;
@@ -51,6 +91,7 @@ export interface Ticket {
   creatorId: number;
   assigneeId: number | null;
   sprintId: number | null;
+  returnedFromSprintId: number | null;
   createdAt: string;
   updatedAt: string | null;
   archivedAt: string | null;
@@ -58,6 +99,12 @@ export interface Ticket {
   assignee?: User | null;
   comments?: TicketComment[];
   histories?: TicketHistory[];
+  sprint?: Sprint | null;
+  returnedFromSprint?: Sprint | null;
+}
+export interface Paginated<T> {
+  data: T[];
+  meta: { total: number; currentPage: number; lastPage: number; perPage: number };
 }
 export interface TicketComment {
   id: number;

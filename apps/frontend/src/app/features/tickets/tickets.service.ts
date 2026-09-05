@@ -26,6 +26,18 @@ export const STATUS_ES: Record<TicketStatus, string> = {
   rechazado: 'Rechazado',
   finalizado: 'Finalizado',
 };
+/**
+ * Transiciones que el servidor acepta, en `TICKET_TRANSITIONS` del backend.
+ * Aquí solo sirven para no ofrecer un destino que sería rechazado; la
+ * validación real la hace la API, que responde 422 si no corresponde.
+ */
+export const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
+  por_hacer: ['en_proceso', 'rechazado'],
+  en_proceso: ['finalizado', 'rechazado', 'por_hacer'],
+  rechazado: ['por_hacer', 'en_proceso'],
+  finalizado: ['por_hacer'],
+};
+
 export const FIELD_ES: Record<string, string> = {
   status: 'Estado',
   priority: 'Prioridad',
@@ -61,9 +73,10 @@ export class TicketsService {
     if (options.assigneeId) params.set('assigneeId', String(options.assigneeId));
     if (options.sort) params.set('sort', options.sort);
     const qs = params.toString();
-    return this.api.get<{ data: Ticket[]; meta: { total: number; currentPage: number; lastPage: number } }>(
-      '/tickets' + (qs ? '?' + qs : ''),
-    );
+    return this.api.get<{
+      data: Ticket[];
+      meta: { total: number; currentPage: number; lastPage: number };
+    }>('/tickets' + (qs ? '?' + qs : ''));
   }
 
   show(id: number) {

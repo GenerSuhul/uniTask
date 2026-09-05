@@ -42,6 +42,25 @@ export const routes: Routes = [
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },
       {
+        path: 'resumen',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((m) => m.Dashboard),
+      },
+      {
+        path: 'backlog',
+        loadComponent: () => import('./features/backlog/backlog.component').then((m) => m.Backlog),
+      },
+      {
+        path: 'sprints',
+        loadComponent: () =>
+          import('./features/sprints/sprints-list.component').then((m) => m.SprintsList),
+      },
+      {
+        path: 'sprints/:id',
+        loadComponent: () =>
+          import('./features/sprints/sprint-detail.component').then((m) => m.SprintDetail),
+      },
+      {
         path: 'tickets',
         loadComponent: () =>
           import('./features/tickets/tickets-list.component').then((m) => m.TicketsList),

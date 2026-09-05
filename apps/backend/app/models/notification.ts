@@ -8,7 +8,7 @@ export default class Notification extends BaseModel {
   @column({ isPrimary: true }) declare id: number
   @column() declare userId: number
   @column() declare ticketId: number | null
-  @column() declare type: 'ticket_assigned' | 'ticket_status' | 'ticket_updated'
+  @column() declare type: 'ticket_assigned' | 'ticket_status' | 'ticket_updated' | 'sprint_event'
   @column() declare title: string
   @column() declare message: string
   @column({ serializeAs: null }) declare dedupeKey: string

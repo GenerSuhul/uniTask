@@ -81,6 +81,78 @@ export class SessionSchema extends BaseModel {
   declare userId: number | null
 }
 
+export class SprintMemberSchema extends BaseModel {
+  static $columns = [
+    'activeFlag',
+    'createdAt',
+    'id',
+    'joinedAt',
+    'leftAt',
+    'leftReason',
+    'sprintId',
+    'sprintRole',
+    'userId',
+  ] as const
+  $columns = SprintMemberSchema.$columns
+  @column()
+  declare activeFlag: boolean | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime()
+  declare joinedAt: DateTime
+  @column.dateTime()
+  declare leftAt: DateTime | null
+  @column()
+  declare leftReason: string | null
+  @column()
+  declare sprintId: number
+  @column()
+  declare sprintRole: string
+  @column()
+  declare userId: number
+}
+
+export class SprintSchema extends BaseModel {
+  static $columns = [
+    'closedAt',
+    'createdAt',
+    'createdBy',
+    'goal',
+    'id',
+    'name',
+    'plannedEndDate',
+    'plannedStartDate',
+    'startedAt',
+    'status',
+    'updatedAt',
+  ] as const
+  $columns = SprintSchema.$columns
+  @column.dateTime()
+  declare closedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: number
+  @column()
+  declare goal: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column.date()
+  declare plannedEndDate: DateTime | null
+  @column.date()
+  declare plannedStartDate: DateTime | null
+  @column.dateTime()
+  declare startedAt: DateTime | null
+  @column()
+  declare status: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class TeamMemberSchema extends BaseModel {
   static $columns = ['createdAt', 'id', 'teamId', 'userId'] as const
   $columns = TeamMemberSchema.$columns
@@ -156,6 +228,39 @@ export class TicketHistorySchema extends BaseModel {
   declare userId: number
 }
 
+export class TicketSprintSchema extends BaseModel {
+  static $columns = [
+    'activeFlag',
+    'createdAt',
+    'id',
+    'joinedAt',
+    'leftAt',
+    'leftReason',
+    'sprintId',
+    'statusAtExit',
+    'ticketId',
+  ] as const
+  $columns = TicketSprintSchema.$columns
+  @column()
+  declare activeFlag: boolean | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime()
+  declare joinedAt: DateTime
+  @column.dateTime()
+  declare leftAt: DateTime | null
+  @column()
+  declare leftReason: string | null
+  @column()
+  declare sprintId: number
+  @column()
+  declare statusAtExit: string | null
+  @column()
+  declare ticketId: number
+}
+
 export class TicketSchema extends BaseModel {
   static $columns = [
     'archivedAt',
@@ -166,6 +271,7 @@ export class TicketSchema extends BaseModel {
     'description',
     'id',
     'priority',
+    'returnedFromSprintId',
     'sprintId',
     'status',
     'title',
@@ -188,6 +294,8 @@ export class TicketSchema extends BaseModel {
   declare id: number
   @column()
   declare priority: string
+  @column()
+  declare returnedFromSprintId: number | null
   @column()
   declare sprintId: number | null
   @column()

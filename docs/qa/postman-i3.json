@@ -1,0 +1,438 @@
+{
+  "info": {
+    "name": "uniTask · I3 — Backlog, sprints, tablero y resumen",
+    "description": "Colección sanitizada de las rutas de I3 (@EgarciaR04) para UT-22. NO contiene credenciales reales: la contraseña se toma de la variable de entorno demoPassword, que cada quien completa desde su archivo local .local/ACCESO-LOCAL.txt y nunca se versiona.\n\nLa API usa sesión por cookie con protección CSRF. Ejecuta primero '00 · Preparar CSRF' y luego '01 · Iniciar sesión'; el script guarda el token XSRF y lo envía en cada escritura.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3333/api/v1" },
+    { "key": "demoEmail", "value": "gener@unitask.local" },
+    { "key": "demoPassword", "value": "" },
+    { "key": "xsrfToken", "value": "" },
+    { "key": "sprintId", "value": "" },
+    { "key": "ticketId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Shield exige el valor de la cookie XSRF-TOKEN en la cabecera de toda escritura.",
+          "if (['POST', 'PUT', 'DELETE'].includes(pm.request.method)) {",
+          "  const cookie = pm.cookies.get('XSRF-TOKEN');",
+          "  if (cookie) pm.request.headers.upsert({ key: 'x-xsrf-token', value: decodeURIComponent(cookie) });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 · Preparar CSRF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/auth/csrf", "host": ["{{baseUrl}}"], "path": ["auth", "csrf"] },
+        "description": "Entrega la cookie XSRF-TOKEN. Es obligatorio antes de cualquier escritura."
+      }
+    },
+    {
+      "name": "01 · Iniciar sesión",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 y devuelve el usuario con su rol', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data).to.have.property('role');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+      }
+    },
+    {
+      "name": "02 · GET backlog",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/backlog?origin=pendiente&sort=priority_desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["backlog"],
+          "query": [
+            { "key": "origin", "value": "pendiente", "description": "pendiente | devuelto" },
+            { "key": "sort", "value": "priority_desc" }
+          ]
+        },
+        "description": "Tickets sin sprint activo. meta.counts separa los que nunca se planificaron de los devueltos."
+      }
+    },
+    {
+      "name": "03 · POST crear sprint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 y nace en estado creado', () => {",
+              "  pm.response.to.have.status(201);",
+              "  pm.expect(pm.response.json().data.status).to.eql('creado');",
+              "});",
+              "pm.test('el servidor no fija la fecha real de inicio', () => {",
+              "  pm.expect(pm.response.json().data.startedAt).to.be.null;",
+              "});",
+              "pm.collectionVariables.set('sprintId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sprint de demostración\",\n  \"goal\": \"Validar el ciclo completo\",\n  \"plannedStartDate\": \"2026-09-07\",\n  \"plannedEndDate\": \"2026-09-18\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/sprints", "host": ["{{baseUrl}}"], "path": ["sprints"] }
+      }
+    },
+    {
+      "name": "04 · GET listar sprints",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sprints?status=creado",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints"],
+          "query": [{ "key": "status", "value": "creado" }]
+        }
+      }
+    },
+    {
+      "name": "05 · PUT actualizar sprint",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sprint de demostración (ajustado)\",\n  \"goal\": \"Objetivo revisado\",\n  \"plannedStartDate\": \"2026-09-07\",\n  \"plannedEndDate\": \"2026-09-19\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}"]
+        }
+      }
+    },
+    {
+      "name": "06 · POST agregar participante",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{userId}},\n  \"sprintRole\": \"developer\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/members",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "members"]
+        },
+        "description": "Completa userId con una cuenta activa obtenida de GET /users."
+      }
+    },
+    {
+      "name": "07 · NEGATIVO participante duplicado (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 DUPLICATE_MEMBER', () => {",
+              "  pm.response.to.have.status(409);",
+              "  pm.expect(pm.response.json().error.code).to.eql('DUPLICATE_MEMBER');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": {{userId}},\n  \"sprintRole\": \"developer\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/members",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "members"]
+        },
+        "description": "Repetir 06 con el mismo usuario. Debe rechazarse."
+      }
+    },
+    {
+      "name": "08 · POST vincular tickets del backlog",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"ticketIds\": [{{ticketId}}]\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/tickets",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "tickets"]
+        }
+      }
+    },
+    {
+      "name": "09 · NEGATIVO ticket ya en otro sprint (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 TICKET_ALREADY_IN_SPRINT', () => {",
+              "  pm.response.to.have.status(409);",
+              "  pm.expect(pm.response.json().error.code).to.eql('TICKET_ALREADY_IN_SPRINT');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"ticketIds\": [{{ticketId}}]\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/tickets",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "tickets"]
+        }
+      }
+    },
+    {
+      "name": "10 · GET tablero del sprint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('devuelve siempre las cuatro columnas', () => {",
+              "  const columns = pm.response.json().data.columns.map((c) => c.status);",
+              "  pm.expect(columns).to.eql(['por_hacer', 'en_proceso', 'rechazado', 'finalizado']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/board",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "board"]
+        }
+      }
+    },
+    {
+      "name": "11 · PUT iniciar sprint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 y el servidor fija startedAt', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.sprint.startedAt).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"en_proceso\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "12 · GET resumen previo al cierre",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/summary",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "summary"]
+        },
+        "description": "Anticipa cuántos tickets volverían al backlog. No cierra nada."
+      }
+    },
+    {
+      "name": "13 · PUT cerrar sprint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 y el servidor fija closedAt', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.sprint.closedAt).to.not.be.null;",
+              "});",
+              "pm.test('informa qué volvió al backlog y qué se quedó', () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data).to.have.property('returnedTickets');",
+              "  pm.expect(data).to.have.property('completedTicketsCount');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"finalizado\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "14 · NEGATIVO doble cierre (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 ALREADY_CLOSED', () => {",
+              "  pm.response.to.have.status(409);",
+              "  pm.expect(pm.response.json().error.code).to.eql('ALREADY_CLOSED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"finalizado\"\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "15 · GET trazabilidad del ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('conserva las participaciones anteriores', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tickets/{{ticketId}}/sprints",
+          "host": ["{{baseUrl}}"],
+          "path": ["tickets", "{{ticketId}}", "sprints"]
+        },
+        "description": "Evidencia de UT-22: tras cerrar el sprint A y replanificar en el B, aquí aparecen ambas participaciones con sus fechas y motivo de salida."
+      }
+    },
+    {
+      "name": "16 · DELETE devolver ticket al backlog",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}/tickets/{{ticketId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}", "tickets", "{{ticketId}}"]
+        },
+        "description": "Cierra la participación conservándola como historial. Requiere un sprint no finalizado."
+      }
+    },
+    {
+      "name": "17 · DELETE eliminar sprint en borrador",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/sprints/{{sprintId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["sprints", "{{sprintId}}"]
+        },
+        "description": "Solo procede si el sprint nunca inició y no tiene tickets ni participantes. En cualquier otro caso responde 409."
+      }
+    },
+    {
+      "name": "18 · GET resumen del dashboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/dashboard", "host": ["{{baseUrl}}"], "path": ["dashboard"] }
+      }
+    },
+    {
+      "name": "19 · NEGATIVO sin sesión (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/sprints", "host": ["{{baseUrl}}"], "path": ["sprints"] },
+        "description": "Ejecutar tras cerrar sesión o borrando las cookies de la colección."
+      }
+    }
+  ]
+}

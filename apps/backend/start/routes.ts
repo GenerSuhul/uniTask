@@ -7,6 +7,9 @@ const Tickets = () => import('#controllers/tickets_controller')
 const TicketComments = () => import('#controllers/ticket_comments_controller')
 const Teams = () => import('#controllers/teams_controller')
 const Notifications = () => import('#controllers/notifications_controller')
+const Sprints = () => import('#controllers/sprints_controller')
+const Backlog = () => import('#controllers/backlog_controller')
+const Dashboard = () => import('#controllers/dashboard_controller')
 router.get('/api/health', async () => {
   await db.rawQuery('SELECT 1')
   return { status: 'ok', database: 'connected' }
@@ -62,6 +65,30 @@ router
           .use(middleware.role(['product_owner', 'scrum_master']))
         router
           .put('/tickets/:id/assignee', [Tickets, 'assign'])
+          .use(middleware.role(['product_owner', 'scrum_master']))
+        router.get('/tickets/:id/sprints', [Sprints, 'ticketParticipations'])
+        router.get('/backlog', [Backlog, 'index'])
+        router.get('/dashboard', [Dashboard, 'index'])
+        router.get('/sprints', [Sprints, 'index'])
+        router.get('/sprints/:id', [Sprints, 'show'])
+        router.get('/sprints/:id/members', [Sprints, 'members'])
+        router.get('/sprints/:id/tickets', [Sprints, 'tickets'])
+        router.get('/sprints/:id/board', [Sprints, 'board'])
+        router.get('/sprints/:id/summary', [Sprints, 'summary'])
+        // Conducir un sprint queda en manos del Product Owner o de un Scrum Master.
+        // La pertenencia y el rol dentro del sprint los revalida el servicio.
+        router
+          .group(() => {
+            router.post('/sprints', [Sprints, 'store'])
+            router.put('/sprints/:id', [Sprints, 'update'])
+            router.delete('/sprints/:id', [Sprints, 'destroy'])
+            router.put('/sprints/:id/status', [Sprints, 'changeStatus'])
+            router.post('/sprints/:id/members', [Sprints, 'addMember'])
+            router.put('/sprints/:id/members/:userId', [Sprints, 'updateMember'])
+            router.delete('/sprints/:id/members/:userId', [Sprints, 'removeMember'])
+            router.post('/sprints/:id/tickets', [Sprints, 'attachTickets'])
+            router.delete('/sprints/:id/tickets/:ticketId', [Sprints, 'detachTicket'])
+          })
           .use(middleware.role(['product_owner', 'scrum_master']))
       })
       .use(middleware.auth())

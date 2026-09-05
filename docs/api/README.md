@@ -13,6 +13,7 @@ Donde este contrato y el código difieran, **manda el código ya integrado en `m
 | [Convenciones](conventions.md) | Versionado, formato JSON, envoltura, verbos, códigos HTTP, catálogo de errores, paginación, sesión, CORS, concurrencia, política de borrado |
 | [Contrato de endpoints](rest-contract.md) | Ruta por ruta con cuerpo, respuestas, códigos y reglas de negocio |
 | [Matriz de permisos](permissions-matrix.md) | Permisos por rol y recurso, transiciones de estado, eventos de correo, casos negativos obligatorios y decisiones abiertas |
+| [Desviaciones](deviations.md) | Dónde el código integrado difiere de este contrato y por qué manda el código |
 
 ## Reparto por módulo
 

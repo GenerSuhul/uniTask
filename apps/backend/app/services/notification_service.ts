@@ -111,10 +111,33 @@ export default class NotificationService {
     await this.send(recipient.email, subject, lines.join('\n'))
   }
 
+  /**
+   * Aviso de ciclo de sprint (inicio, cierre y retorno al backlog). Reutiliza el
+   * dedupe de las notificaciones de ticket para que un reintento no duplique.
+   */
+  async sprintEvent(
+    recipient: Pick<User, 'id' | 'email'>,
+    subject: string,
+    message: string,
+    dedupeKey: string,
+    ticketId: number | null = null
+  ) {
+    const created = await this.persist(
+      recipient.id,
+      ticketId,
+      'sprint_event',
+      subject,
+      message,
+      dedupeKey
+    )
+    if (!created) return
+    await this.send(recipient.email, subject, `Hola.\n\n${message}\n\nAtentamente,\nUniTask`)
+  }
+
   private async persist(
     userId: number,
-    ticketId: number,
-    type: 'ticket_assigned' | 'ticket_status' | 'ticket_updated',
+    ticketId: number | null,
+    type: 'ticket_assigned' | 'ticket_status' | 'ticket_updated' | 'sprint_event',
     title: string,
     message: string,
     dedupeKey: string

@@ -11,7 +11,10 @@ import { NotificationsComponent } from './notifications.component';
       <div class="workspace-label">ESPACIO UMG <span class="tag">EQUIPO</span></div>
       <nav aria-label="Navegación principal">
         <a routerLink="/home" routerLinkActive="selected">⌂ <span>Mi espacio</span></a>
+        <a routerLink="/resumen" routerLinkActive="selected">◧ <span>Resumen</span></a>
         <a routerLink="/tickets" routerLinkActive="selected">▤ <span>Tickets</span></a>
+        <a routerLink="/backlog" routerLinkActive="selected">≡ <span>Backlog</span></a>
+        <a routerLink="/sprints" routerLinkActive="selected">◈ <span>Sprints</span></a>
         <a routerLink="/team" routerLinkActive="selected">♧ <span>Equipo Scrum</span></a>
         @if (api.user()?.role?.slug === 'product_owner') {
           <a routerLink="/users" routerLinkActive="selected">◎ <span>Cuentas y roles</span></a>

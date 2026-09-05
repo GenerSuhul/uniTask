@@ -18,9 +18,11 @@ Fuente de verdad: los Issues de GitHub. Este archivo es copia de trabajo para pl
 | [#23](https://github.com/GenerSuhul/uniTask/issues/23) | UT-23 | Preparar plan Azure y despliegue | P1 | Entrega | #1, #4, #3 | `infra/azure`, `docs/architecture` |
 | [#24](https://github.com/GenerSuhul/uniTask/issues/24) | UT-24 | Desplegar y verificar demo en Azure | P1 | Entrega | #9, #17, #22, #23 | `infra/azure`, `docs/qa` |
 
-## Estado de bloqueo (2026-09-04)
+## Estado de bloqueo (histórico, superado)
 
-`main`, `develop` y `r3` apuntan al mismo commit (`19345b2`). El repositorio **no contiene código de aplicación**: no hay `package.json`, ni proyecto AdonisJS, ni proyecto Angular. `apps/backend` y `apps/frontend` son reservas con solo un README.
+> Esta sección describe la situación de la primera sesión, cuando no existía código. **Ya no aplica**: `main` avanzó y las dependencias están resueltas. Se conserva como registro. Ver [avance en la rama r3](#avance-en-la-rama-r3).
+
+`main`, `develop` y `r3` apuntaban al mismo commit (`19345b2`). El repositorio **no contiene código de aplicación**: no hay `package.json`, ni proyecto AdonisJS, ni proyecto Angular. `apps/backend` y `apps/frontend` son reservas con solo un README.
 
 | Dependencia externa | Dueño | Estado | Bloquea |
 |---|---|---|---|
@@ -40,7 +42,41 @@ Nota: las Issues de I2 aparecen asignadas a `@EliezerG02`, mientras el README y 
 
 Consecuencia: solo **UT-03** no tiene dependencias y se puede cerrar de forma autónoma. **UT-23** es documental y se puede redactar al completo salvo las versiones exactas que fije UT-01/UT-04. El resto requiere que exista la aplicación.
 
-## Avance en la rama r3 (2026-09-04)
+## Avance en la rama r3
+
+### Actualización 2026-09-04 (segunda sesión): main desbloqueó el trabajo
+
+`main` avanzó 20 commits con la base real: AdonisJS + Lucid + MySQL, Angular + Tailwind, autenticación, usuarios, equipo Scrum, notificaciones y el módulo de tickets. Con eso quedaron satisfechas las dependencias UT-01, UT-02, UT-04, UT-05, UT-07, UT-11 y UT-13.
+
+| # | ID | Estado | Entregable |
+|---|---|---|---|
+| #3 | UT-03 | **Completo** | `docs/api/` + [desviaciones](../api/deviations.md) frente al código real |
+| #18 | UT-18 | **Completo** | Sprints, participantes con rol por sprint y planificación |
+| #19 | UT-19 | **Completo** | Backlog con origen y vínculo ticket-sprint con unicidad activa |
+| #20 | UT-20 | **Completo** | Ciclo del sprint y cierre transaccional con retorno al backlog |
+| #21 | UT-21 | **Completo** | Tablero de sprint y resumen con datos reales |
+| #22 | UT-22 | **Parcial** | E2E y colección Postman hechos; faltan capturas responsive |
+| #23 | UT-23 | **Completo** salvo versiones | `infra/azure/` con plan, Pipelines, costos y operación |
+| #24 | UT-24 | Bloqueado | Requiere aprobar costos y provisionar Azure |
+
+Verificación: **34 pruebas automatizadas en verde** (13 nuevas de I3, 21 previas intactas) y **36 de 36 comprobaciones** del flujo completo contra la API real. Detalle en [verificación local I3](../qa/local-i3.md).
+
+Lo entregado en código:
+
+- Backend: 4 migraciones, 3 modelos, `SprintService`, 3 controladores y 20 rutas nuevas.
+- Frontend: servicio de sprints, lista y detalle de sprint con tablero, backlog, resumen y el recorrido por sprints dentro del detalle del ticket.
+- Pruebas: `apps/backend/tests/functional/sprints.spec.ts`.
+
+### Decisión técnica que conviene revisar en equipo
+
+La unicidad de participación activa de un ticket se garantiza **en la base de datos**, no solo en el servicio: MySQL no admite índices únicos parciales, así que se usa una columna generada `active_flag` que vale 1 mientras la participación está abierta y NULL cuando termina, más un índice único sobre `(ticket_id, active_flag)`. Así un ticket no puede quedar en dos sprints ni por una condición de carrera, y las participaciones cerradas siguen acumulándose como historial.
+
+### Incidencia abierta, ajena a I3
+
+`npm run db:up` invoca `docker compose` pero **el repositorio no contiene `docker-compose.yml`**, y `scripts/prepare-test-db.mjs` busca el contenedor `unitask-db-1` que ese archivo debería crear. Corresponde a UT-01 (@GenerSuhul). Reportado, no corregido, para no invadir su tarea.
+
+### Estado anterior (primera sesión, antes de que main avanzara)
+
 
 | # | ID | Estado del trabajo | Entregable |
 |---|---|---|---|

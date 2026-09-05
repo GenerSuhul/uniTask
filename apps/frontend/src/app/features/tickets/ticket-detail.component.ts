@@ -6,6 +6,9 @@ import { ApiService, errorMessage } from '../../core/api.service';
 import { TicketFormModal } from './ticket-form-modal.component';
 import { TicketComments } from './ticket-comments.component';
 import { TicketHistoryComponent } from './ticket-history.component';
+import { TicketSprintTrace } from '../sprints/ticket-sprint-trace.component';
+import { SprintsService } from '../sprints/sprints.service';
+import type { TicketSprint } from '../../core/api.service';
 import type {
   Ticket,
   TicketComment,
@@ -23,7 +26,14 @@ const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [FormsModule, RouterLink, TicketFormModal, TicketComments, TicketHistoryComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TicketFormModal,
+    TicketComments,
+    TicketHistoryComponent,
+    TicketSprintTrace,
+  ],
   template: ` @if (loading()) {
       <p class="empty" role="status">Cargando ticket…</p>
     } @else if (!ticket()) {
@@ -124,6 +134,7 @@ const ALLOWED: Record<TicketStatus, TicketStatus[]> = {
         [canComment]="canContribute()"
         (added)="onCommentAdded($event)"
       />
+      <app-ticket-sprint-trace [participations]="participations()" />
       <app-ticket-history [history]="histories()" />
       @if (modal()) {
         <app-ticket-form-modal
@@ -141,6 +152,7 @@ export class TicketDetail {
   route = inject(ActivatedRoute);
   router = inject(Router);
   service = inject(TicketsService);
+  sprintsService = inject(SprintsService);
   protected readonly STATUS_ES = STATUS_ES;
   protected readonly CATEGORY_ES = CATEGORY_ES;
   protected readonly PRIORITY_ES = PRIORITY_ES;
@@ -148,6 +160,7 @@ export class TicketDetail {
   ticket = signal<Ticket | null>(null);
   comments = signal<TicketComment[]>([]);
   histories = signal<TicketHistory[]>([]);
+  participations = signal<TicketSprint[]>([]);
   users = signal<User[]>([]);
   loading = signal(true);
   error = signal('');
@@ -168,6 +181,7 @@ export class TicketDetail {
       this.ticket.set(r.data);
       this.comments.set(r.data.comments ?? []);
       this.histories.set(r.data.histories ?? []);
+      this.participations.set((await this.sprintsService.ticketParticipations(id)).data);
     } catch (e) {
       this.error.set(errorMessage(e));
     } finally {

@@ -48,6 +48,18 @@ Rotación: si un secreto se expone, el orden es cambiar el valor en Azure, reini
 - Orden importante de despliegue: el Static Web App se crea **después** que el App Service, y en cuanto se conoce su URL definitiva se actualiza `CORS_ORIGIN` y se reinicia el backend. Hasta entonces el frontend recibirá errores de CORS; es esperado, no un fallo.
 - El backend confía en `X-Forwarded-Proto` de App Service para generar enlaces absolutos con `https`.
 
+### Riesgo abierto: la sesión es por cookie, y en Azure los dominios son distintos
+
+Este plan se redactó suponiendo sesión por token `Bearer`. La implementación integrada en `main` usa **sesión por cookie con protección CSRF** (ver [desviaciones](../../docs/api/deviations.md#1-sesión-cookie-con-csrf-no-token-bearer)). En local funciona porque Angular sirve la API a través de su proxy y comparten origen.
+
+En Azure no comparten origen: el frontend queda en `*.azurestaticapps.net` y la API en `*.azurewebsites.net`. Una cookie de sesión entre sitios exige:
+
+- `SameSite=None; Secure` en la cookie de sesión y en la cookie XSRF.
+- CORS con `credentials: true` y el origen exacto del frontend, nunca `*` (el navegador rechaza la combinación de comodín y credenciales).
+- Que el cliente Angular envíe `withCredentials: true` en cada petición.
+
+**Hay que resolverlo y probarlo antes de UT-24.** Es el punto más probable de fallo del despliegue: en local no se manifiesta. Las alternativas, en orden de preferencia: publicar frontend y API bajo el mismo dominio usando el proxy de rutas de Static Web Apps, lo que elimina el problema de raíz; o ajustar las cookies como se describe arriba. La decisión corresponde al equipo junto con I1, dueño de la autenticación.
+
 ## 5. Migraciones
 
 Las migraciones de Lucid son la única fuente del esquema. No se ejecuta SQL manual contra la base de Azure.

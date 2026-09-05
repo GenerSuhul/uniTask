@@ -3,6 +3,7 @@ import Sprint from '#models/sprint'
 import SprintMember from '#models/sprint_member'
 import Ticket from '#models/ticket'
 import TicketSprint from '#models/ticket_sprint'
+import User from '#models/user'
 import SprintService from '#services/sprint_service'
 import {
   sprintStoreValidator,
@@ -133,6 +134,25 @@ export default class SprintsController {
     if (!includePast) query.whereNull('left_at')
     const members = await query
     return { data: members.map((m) => m.serialize()) }
+  }
+
+  /**
+   * Cuentas activas que todavía no participan en el sprint, para el selector de
+   * participantes. Existe porque `/users` es exclusivo del Product Owner y un
+   * Scrum Master también necesita componer su equipo del sprint.
+   */
+  async availableUsers({ params, auth }: HttpContext) {
+    const sprint = await this.service.findOrFail(params.id)
+    await this.service.assertCanManage(sprint, auth.user!)
+    const active = await SprintMember.query()
+      .where('sprint_id', sprint.id)
+      .whereNull('left_at')
+      .select('user_id')
+    const query = User.query().where('active', true).preload('role').orderBy('full_name', 'asc')
+    const taken = active.map((member) => member.userId)
+    if (taken.length) query.whereNotIn('id', taken)
+    const users = await query
+    return { data: users.map((user) => user.serialize()) }
   }
 
   async addMember({ params, request, auth, response }: HttpContext) {

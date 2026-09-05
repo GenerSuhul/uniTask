@@ -83,6 +83,7 @@ router
             router.put('/sprints/:id', [Sprints, 'update'])
             router.delete('/sprints/:id', [Sprints, 'destroy'])
             router.put('/sprints/:id/status', [Sprints, 'changeStatus'])
+            router.get('/sprints/:id/available-users', [Sprints, 'availableUsers'])
             router.post('/sprints/:id/members', [Sprints, 'addMember'])
             router.put('/sprints/:id/members/:userId', [Sprints, 'updateMember'])
             router.delete('/sprints/:id/members/:userId', [Sprints, 'removeMember'])

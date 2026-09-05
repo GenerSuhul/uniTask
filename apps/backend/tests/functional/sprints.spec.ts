@@ -415,3 +415,60 @@ test('el dashboard entrega conteos calculados en el servidor', async ({ client, 
   assert.isNumber(data.backlog.pendiente)
   assert.isNumber(data.backlog.devuelto)
 })
+
+test('el Scrum Master puede consultar a quién agregar sin depender de /users', async ({
+  client,
+  assert,
+}) => {
+  const owner = await user('product_owner')
+  await owner.load('role')
+  const master = await user('scrum_master')
+  await master.load('role')
+  const candidate = await user('developer')
+
+  const target = await sprint(owner)
+  await SprintMember.create({
+    sprintId: target.id,
+    userId: master.id,
+    sprintRole: 'scrum_master',
+    joinedAt: target.createdAt,
+  })
+
+  // /users es exclusivo del Product Owner: el detalle del sprint no puede
+  // depender de esa ruta o el Scrum Master no podría componer su equipo.
+  const forbidden = await client.get('/api/v1/users').loginAs(master).withSession(as(master))
+  assert.equal(forbidden.status(), 403)
+
+  const available = await client
+    .get(`/api/v1/sprints/${target.id}/available-users`)
+    .loginAs(master)
+    .withSession(as(master))
+  assert.equal(available.status(), 200)
+
+  const ids = available.body().data.map((u: { id: number }) => u.id)
+  assert.include(ids, candidate.id)
+  // Quien ya participa no se ofrece de nuevo.
+  assert.notInclude(ids, master.id)
+})
+
+test('un desarrollador no puede consultar a quién agregar al sprint', async ({
+  client,
+  assert,
+}) => {
+  const owner = await user('product_owner')
+  await owner.load('role')
+  const developer = await user('developer')
+  const target = await sprint(owner)
+  await SprintMember.create({
+    sprintId: target.id,
+    userId: developer.id,
+    sprintRole: 'developer',
+    joinedAt: target.createdAt,
+  })
+
+  const response = await client
+    .get(`/api/v1/sprints/${target.id}/available-users`)
+    .loginAs(developer)
+    .withSession(as(developer))
+  assert.equal(response.status(), 403)
+})

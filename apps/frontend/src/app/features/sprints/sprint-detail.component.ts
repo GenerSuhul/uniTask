@@ -347,12 +347,22 @@ export class SprintDetail implements OnInit {
       this.sprint.set(sprint.data);
       this.members.set(members.data);
       this.board.set(board.data.columns);
-      if (this.canManage() && sprint.data.status !== 'finalizado') {
+    } catch (e) {
+      this.error.set(errorMessage(e));
+      this.sprint.set(null);
+      this.loading.set(false);
+      return;
+    }
+
+    // Datos auxiliares de la planificación. Su fallo no debe tumbar el detalle
+    // ni hacer creer que el sprint no existe: la vista sigue siendo utilizable
+    // sin el selector de participantes o sin la lista del backlog.
+    try {
+      if (this.canManage() && this.sprint()!.status !== 'finalizado') {
         await Promise.all([this.loadBacklog(), this.loadAssignable()]);
       }
     } catch (e) {
       this.error.set(errorMessage(e));
-      this.sprint.set(null);
     } finally {
       this.loading.set(false);
     }
@@ -365,9 +375,10 @@ export class SprintDetail implements OnInit {
   }
 
   private async loadAssignable() {
-    const result = await this.api.get<{ data: User[] }>('/users');
-    const current = new Set(this.members().map((m) => m.userId));
-    this.assignable.set(result.data.filter((u) => u.active && !current.has(u.id)));
+    // No se usa /users: es exclusivo del Product Owner y un Scrum Master también
+    // compone el equipo de su sprint. El backend ya excluye a quien participa.
+    const result = await this.sprintsService.availableUsers(this.id);
+    this.assignable.set(result.data);
   }
 
   toggle(ticketId: number) {

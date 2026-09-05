@@ -11,6 +11,7 @@ import type {
   TicketStatus,
   TicketPriority,
   TicketCategory,
+  User,
 } from '../../core/api.service';
 
 export const SPRINT_STATUS_ES: Record<SprintStatus, string> = {
@@ -111,6 +112,10 @@ export class SprintsService {
     return this.api.get<{ data: SprintMember[] }>(
       '/sprints/' + id + '/members' + (includePast ? '?includePast=true' : ''),
     );
+  }
+
+  availableUsers(id: number) {
+    return this.api.get<{ data: User[] }>('/sprints/' + id + '/available-users');
   }
 
   addMember(id: number, userId: number, sprintRole: SprintRole) {

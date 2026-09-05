@@ -1,6 +1,6 @@
 # Plan del equipo
 
-24 tareas: 8 por integrante. Cuatro hitos: Fundación, Módulos, Integración, Entrega. Estimaciones orientativas, sin fechas prometidas. Todas pendientes; este repositorio no implementa la aplicación.
+26 tareas: las 24 originales más dos procesos de integración detectados durante la prueba del sistema. Cuatro hitos: Fundación, Módulos, Integración, Entrega. Estimaciones orientativas, sin fechas prometidas.
 
 Ampliación 2026-09-03: mantener las 24 tareas y el reparto; sus criterios incorporan [guía UI UMG](../ui/README.md) y [matriz docente completa](teacher-requirements.md). No duplicar Issues para esta ampliación. Antes de programar, integrar el PR de documentación en develop y actualizar la rama personal desde develop.
 
@@ -30,5 +30,7 @@ Ampliación 2026-09-03: mantener las 24 tareas y el reparto; sus criterios incor
 | UT-22 Probar trazabilidad y retorno entre sprints | @EgarciaR04 | [#22](https://github.com/GenerSuhul/uniTask/issues/22) | UT-20, UT-21, UT-16 |
 | UT-23 Preparar plan Azure y despliegue | @EgarciaR04 | [#23](https://github.com/GenerSuhul/uniTask/issues/23) | UT-01, UT-04, UT-03 |
 | UT-24 Desplegar y verificar demo en Azure | @EgarciaR04 | [#24](https://github.com/GenerSuhul/uniTask/issues/24) | UT-09, UT-17, UT-22, UT-23 |
+| UT-25 Gestionar equipo Scrum y membresías | @GenerSuhul | [#28](https://github.com/GenerSuhul/uniTask/issues/28) | UT-07, UT-11 |
+| UT-26 Implementar centro de notificaciones de tickets | @GenerSuhul | [#29](https://github.com/GenerSuhul/uniTask/issues/29) | UT-11, UT-12, UT-13, UT-15 |
 
-Los 24 Issues tienen criterios de aceptación. La etiqueta pendiente-invitacion indica responsable previsto, aún no asignable. Al aceptar: abrir Issue -> Assignees -> usuario indicado y retirar etiqueta. No confundir mención con asignación efectiva.
+Los Issues tienen criterios de aceptación y responsable formal. UT-25 y UT-26 completan la configuración del equipo Scrum y las notificaciones internas sin duplicar backlog/sprints/tablero de I3.

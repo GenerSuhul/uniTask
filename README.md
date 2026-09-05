@@ -2,7 +2,7 @@
 
 Gestor Scrum universitario tipo Jira — Angular + Tailwind, AdonisJS, Lucid ORM y MySQL.
 
-**Estado: implementación local de I1.** Angular/Tailwind, AdonisJS/Lucid y MySQL en Docker ya ejecutan acceso, perfil, usuarios, roles y recuperación. Tickets/sprints y Azure siguen pendientes de los módulos de I2/I3. No es todavía la entrega integrada del equipo.
+**Estado: implementación local integrada de I1 + tickets I2.** Ejecuta acceso, perfil, usuarios, equipo Scrum, tickets, historial, correo local y notificaciones internas. Sprints/backlog/tablero I3 y Azure siguen pendientes. No es todavía la entrega final del equipo.
 
 ## Ejecutar en local
 
@@ -25,6 +25,7 @@ npm run dev:frontend
 - Aplicación: http://localhost:5174
 - Backend: http://127.0.0.1:3333/api/health
 - Correo de pruebas: http://localhost:8025 (Mailpit; no envía correos al exterior).
+- La campana dentro de uniTask conserva asignaciones y cambios aunque falle el envío SMTP.
 - Credenciales iniciales: `.local/ACCESO-LOCAL.txt`, generado localmente e ignorado por Git.
 - MySQL: `127.0.0.1:3308`, base `unitask`, volumen independiente `unitask_mysql_data`.
 - Detener contenedores conservando datos: `npm run db:stop`. No usar `down -v` salvo querer borrar la BD.
@@ -46,7 +47,7 @@ Cada uno desarrolla frontend + backend y pruebas de su módulo. El DOCX/document
 1. Aceptar invitación al repositorio.
 2. Leer [arquitectura](docs/architecture/README.md) y [flujo Git](CONTRIBUTING.md).
 3. Abrir [Issues](https://github.com/GenerSuhul/uniTask/issues), filtrar integrante-1/2/3.
-4. Empezar por UT-01 (Gener), UT-02 (Gadiel), UT-03 (Erik). Respetar dependencias.
+4. Consultar el estado y las dependencias actuales en `docs/planning/README.md`.
 5. Rama personal o nueva por tarea; PR revisado hacia develop.
 
 ## Navegación
@@ -68,4 +69,4 @@ main: estable. develop: integración. Iniciales: codex/i1-fundacion-auth, codex/
 
 ## Alcance reservado
 
-Los módulos I1 son ejecutables; los módulos de los compañeros siguen reservados. No hay Azure desplegado ni CI/CD confirmado. Nunca subir `.env`, credenciales, logs o estados autenticados del navegador. La documentación académica/PDF/presentación queda para el final.
+I1 y el módulo de tickets I2 son ejecutables; backlog/sprints/tablero I3 continúan reservados. No hay Azure desplegado ni CI/CD confirmado. Nunca subir `.env`, credenciales, logs o estados autenticados del navegador. La documentación académica/PDF/presentación queda para el final.

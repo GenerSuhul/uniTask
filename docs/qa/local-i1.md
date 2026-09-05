@@ -22,7 +22,7 @@ Después seguir README. `npm run setup` no sobrescribe secretos existentes; gene
 - Vista de detalle comprobada en 1440×900, 768×900 y 375×812, sin desbordamiento horizontal. Evidencia en `docs/qa/evidence/`.
 - Auditoría automatizada WCAG 2 A/AA con axe-core: 0 violaciones después de corregir los contrastes de texto secundario. Quedaron 6 elementos como revisión manual/incompleta por iconos y fondos parcialmente superpuestos.
 - Migraciones y seed ejecutados desde cero en MySQL aislado `unitask_test`; backend `lint`, TypeScript y build de producción aprobados.
-- Backend: 17/17 pruebas Japa aprobadas (8 unitarias y 9 funcionales), incluida identidad, CSRF, expiración de sesión/token, permisos de rol/recurso y CRUD/historial de tickets.
+- Backend: 21/21 pruebas Japa aprobadas, incluida identidad, CSRF, expiración de sesión/token, permisos de rol/recurso, equipo Scrum, notificaciones y CRUD/historial de tickets.
 - `npm run test:local`: 31 respuestas verificadas contra Angular → Adonis → MySQL; login válido/inválido, CSRF, anónimo 401, rol insuficiente 403, validación 422, duplicado 409, crear/consultar/buscar/actualizar/desactivar usuario, cambio de contraseña, revocación, correo real en Mailpit, reset y rechazo de reutilización de token.
 - La prueba crea una cuenta QA única y la deja inactiva; no borra usuarios ni trunca tablas. Los correos QA quedan en el buzón local. No es una suite para producción.
 
@@ -41,6 +41,9 @@ Prefijo `/api/v1`; éxito con recurso `{ data: ... }`, mensajes `{ message: ... 
 | GET | /roles | Autenticado |
 | GET, POST | /users | Product Owner |
 | GET, PUT, DELETE | /users/:id | Product Owner |
+| GET | /teams | Autenticado |
+| POST, PUT, miembros | /teams/* | Product Owner |
+| GET, PUT | /notifications/* | Solo la sesión propietaria |
 
 `DELETE` es baja lógica para mantener futuras referencias de tickets. El usuario no puede desactivarse ni quitarse su propio rol. Cambio de contraseña, reset, cambio de rol/email y desactivación revocan sesiones mediante `authVersion`. Reset usa token aleatorio de 32 bytes; almacena SHA256, vence a los 30 minutos y se consume dentro de una transacción con bloqueo. Contraseñas usan el hash scrypt de Adonis.
 

@@ -532,6 +532,54 @@
         "Registrar evidencias; no marcar terminado si solo funciona local.",
         "Recorrer los servicios Azure requeridos y explicar configuración, seguridad y conexión MySQL con pruebas desde Angular."
       ]
+    },
+    {
+      "id": "UT-25",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Integración",
+      "priority": "P1",
+      "title": "Gestionar equipo Scrum y membresías",
+      "dependencies": [
+        "UT-07",
+        "UT-11"
+      ],
+      "paths": [
+        "apps/backend/app/controllers/teams_controller.ts",
+        "apps/frontend/src/app/features/team"
+      ],
+      "criteria": [
+        "Crear y editar el equipo principal con nombre y objetivo.",
+        "Agregar y retirar cuentas activas conservando usuarios e historial.",
+        "Mostrar roles y responsabilidades Scrum.",
+        "Limitar responsables de tickets a Developers activos del equipo.",
+        "Migración, seed y pruebas reproducibles."
+      ]
+    },
+    {
+      "id": "UT-26",
+      "member": 1,
+      "owner": "GenerSuhul",
+      "phase": "Integración",
+      "priority": "P1",
+      "title": "Implementar centro de notificaciones de tickets",
+      "dependencies": [
+        "UT-11",
+        "UT-12",
+        "UT-13",
+        "UT-15"
+      ],
+      "paths": [
+        "apps/backend/app/controllers/notifications_controller.ts",
+        "apps/frontend/src/app/shared/notifications.component.ts"
+      ],
+      "criteria": [
+        "Persistir avisos por usuario y ticket con fecha de lectura.",
+        "Mostrar contador y bandeja accesible en Angular.",
+        "Marcar una o todas como leídas y navegar al ticket.",
+        "Conservar el aviso interno si falla el correo.",
+        "Evitar duplicados previsibles y probar aislamiento por usuario."
+      ]
     }
   ],
   "uiGuide": "docs/ui/README.md",

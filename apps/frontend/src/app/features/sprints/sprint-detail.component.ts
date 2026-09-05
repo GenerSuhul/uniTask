@@ -62,7 +62,7 @@ import {
         }
       </div>
 
-      <section class="card detail-meta">
+      <section class="card detail-card detail-meta">
         <div>
           <span class="note-label">PLANIFICADO</span>
           <p>
@@ -97,7 +97,7 @@ import {
       </section>
 
       @if (closing()) {
-        <section class="card confirm-box">
+        <section class="card detail-card">
           <h2>Confirmar cierre del sprint</h2>
           @if (summary(); as s) {
             <p>
@@ -124,7 +124,7 @@ import {
         </section>
       }
 
-      <section class="card">
+      <section class="card detail-card">
         <h2>Tablero del sprint</h2>
         @if (!board().length) {
           <p class="empty" role="status">Cargando tablero…</p>
@@ -226,7 +226,7 @@ import {
         }
       </section>
 
-      <section class="card">
+      <section class="card detail-card">
         <h2>Participantes</h2>
         @if (canManage() && sprint()!.status !== 'finalizado') {
           <form class="form-grid" #memberForm="ngForm" (ngSubmit)="addMember()">
@@ -301,7 +301,7 @@ import {
       </section>
 
       @if (canManage() && sprint()!.status !== 'finalizado') {
-        <section class="card">
+        <section class="card detail-card">
           <h2>Planificar desde el backlog</h2>
           @if (!backlog().length) {
             <p class="empty">El backlog está vacío: no hay tickets por planificar.</p>

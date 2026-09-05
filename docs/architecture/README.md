@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: base organizativa, no aplicación ejecutable.
+Estado: base I1 ejecutable localmente. Ver README raíz y docs/qa/local-i1.md. I2/I3 pendientes de integrar.
 
 Monorepositorio con Angular + Tailwind y backend AdonisJS (monolito modular), Lucid ORM y MySQL. REST/JSON entre aplicaciones. Un backend y una base; no microservicios ni una base por integrante.
 
@@ -16,14 +16,15 @@ Monorepositorio con Angular + Tailwind y backend AdonisJS (monolito modular), Lu
       core/{auth,http,guards,layout}/
       shared/{ui,utils}/
       features/{auth,users,tickets,backlog,sprints,dashboard}/
-    docs/{architecture,api,planning,qa}/
+    docs/{architecture,api,planning,qa,ui}/
     infra/azure/
     .github/ISSUE_TEMPLATE/
 
-Las carpetas del generador se crearán en UT-01/UT-04. Ahora solo se versionan reservas y documentación, no archivos fuente ficticios.
+La base usa Angular 22 / Tailwind 4 y AdonisJS 7 / Lucid 22 con Node 24. El frontend separa `core` (cliente/guardas), `shared` (shell) y `features` (auth, home, users, profile). Los módulos de compañeros se agregan bajo `features`, sin duplicar shell ni cliente HTTP.
 
 ## Límites
 
+- La especificación UI común está en [docs/ui](../ui/README.md); Gener define tokens/core/shared y Gadiel/Erik los reutilizan. Revisar [matriz docente](../planning/teacher-requirements.md) en cada entrega.
 - I1: identidad, usuarios, roles, configuración compartida y shell.
 - I2: tickets, comentarios, historial y correo de tickets.
 - I3: backlog, sprints, participación histórica, dashboard y Azure.
@@ -34,8 +35,8 @@ Las carpetas del generador se crearán en UT-01/UT-04. Ahora solo se versionan r
 
 ## Decisiones pendientes UT-02/UT-03
 
-1. Cookie o token; CSRF/CORS/expiración y cierre de sesión.
-2. Permisos exactos; rol global frente a pertenencia/rol en sprint.
+1. I1 resuelto: sesión web con cookie HttpOnly, MySQL como store, 2h inactividad, CSRF Shield + Angular XSRF. Nunca token en localStorage. Proxy `/api` mantiene mismo origen en desarrollo. Azure deberá conservar mismo sitio o revisar arquitectura de cookies antes de desplegar.
+2. I1 resuelto: un rol global PO/SM/Developer. PO administra cuentas; cualquier cuenta activa edita su propio perfil. Los permisos por ticket/sprint siguen a cargo de I2/I3. No basta la guarda de Angular: el servidor aplica middleware de auth y rol.
 3. Campos obligatorios, transiciones y borrado compatible con trazabilidad.
 4. Eventos/destinatarios de correo y reintentos.
 5. Un solo sprint activo por ticket, concurrencia y reapertura: validar con equipo.

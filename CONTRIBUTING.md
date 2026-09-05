@@ -32,6 +32,7 @@ No subir .env, tokens, contraseñas, dumps, node_modules ni datos personales. S�
 
 ## Terminado técnico
 
+- Cumplir [guía UI](docs/ui/README.md), [checklist visual](docs/ui/review-checklist.md) y [temario docente](docs/planning/teacher-requirements.md) aplicables al módulo.
 - Criterios de la Issue demostrados.
 - Angular consume backend real; no solo mocks.
 - Validación y permisos positivos/negativos probados.

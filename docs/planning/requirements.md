@@ -2,6 +2,8 @@
 
 Todo está planificado, no implementado.
 
+Ver [matriz docente detallada](teacher-requirements.md) para todos los temas de AdonisJS, Lucid, MySQL, REST, Azure (incluido Pipelines), Git y entregables; [guía UI](../ui/README.md) para el diseño compartido. Este resumen no sustituye esas matrices.
+
 | Requisito | Tareas |
 |---|---|
 | Stack y estructura | UT-01,02,04 |

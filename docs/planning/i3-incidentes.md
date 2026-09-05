@@ -71,10 +71,6 @@ Lo entregado en código:
 
 La unicidad de participación activa de un ticket se garantiza **en la base de datos**, no solo en el servicio: MySQL no admite índices únicos parciales, así que se usa una columna generada `active_flag` que vale 1 mientras la participación está abierta y NULL cuando termina, más un índice único sobre `(ticket_id, active_flag)`. Así un ticket no puede quedar en dos sprints ni por una condición de carrera, y las participaciones cerradas siguen acumulándose como historial.
 
-### Incidencia abierta, ajena a I3
-
-`npm run db:up` invoca `docker compose` pero **el repositorio no contiene `docker-compose.yml`**, y `scripts/prepare-test-db.mjs` busca el contenedor `unitask-db-1` que ese archivo debería crear. Corresponde a UT-01 (@GenerSuhul). Reportado, no corregido, para no invadir su tarea.
-
 ### Estado anterior (primera sesión, antes de que main avanzara)
 
 

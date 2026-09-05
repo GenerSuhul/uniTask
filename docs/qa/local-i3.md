@@ -97,8 +97,8 @@ Verificado en ese recorrido:
 
 - La respuesta del alta de sprint omitía `startedAt` y `closedAt` porque no se asignaban de forma explícita, con lo que el alta devolvía una forma distinta a la de una lectura posterior. Corregido asignándolos en el servicio.
 
-## Incidencia abierta, ajena a I3
+## Nota sobre el entorno de esta verificación
 
-`npm run db:up` invoca `docker compose`, pero **el repositorio no contiene `docker-compose.yml`**, y `scripts/prepare-test-db.mjs` busca un contenedor llamado `unitask-db-1` que ese archivo debería crear. Ninguno está en el historial de Git ni en `.gitignore`.
+La primera pasada se hizo sobre un MySQL 8.0 levantado a mano, por un error de búsqueda: el archivo de Docker Compose del proyecto se llama `compose.yaml`, no `docker-compose.yml`, y se dio por ausente. **Sí existe y está versionado**; `npm run db:up` y `scripts/prepare-test-db.mjs` funcionan sin cambios.
 
-Para esta verificación se levantó MySQL 8.0 manualmente con los valores de `.env` y se creó `unitask_test` a mano. Corresponde a UT-01 (@GenerSuhul) aportar el archivo o corregir los scripts; queda reportado, no corregido por I3 para no invadir su tarea.
+Todo se volvió a comprobar sobre el entorno oficial del equipo, MySQL 8.4 y Mailpit desde `compose.yaml`: las migraciones de sprints se aplican correctamente, incluida la columna generada que sostiene el índice único de participación activa, y las 34 pruebas siguen en verde.
